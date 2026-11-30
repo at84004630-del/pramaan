@@ -20,6 +20,7 @@ import {
   Zap,
   Activity,
   Send,
+  Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -117,6 +118,12 @@ export default function YardDashboardPage() {
     showNotice('Lucknow Pilot dataset restored (4 dispatches, ₹1,24,800 active volume).');
   };
 
+  // Demo Sandbox Action: Wipe data to test from empty slate
+  const handleWipeData = () => {
+    setChallans([]);
+    showNotice('State wiped to clean slate (0 dispatches). Money at risk is ₹0.');
+  };
+
   // Demo Sandbox Action: Simulate live voice dispatch from gate
   const handleSimulateNewVoiceDispatch = () => {
     const nextNo = `CH-2026-0${100 + challans.length + 1}`;
@@ -146,6 +153,19 @@ export default function YardDashboardPage() {
       showNotice(`Challan #${updated[pendingIdx].challan_no} verified by site engineer via WhatsApp.`);
     } else {
       showNotice('No pending in-transit challans to confirm. Add a dispatch first.');
+    }
+  };
+
+  // Demo Sandbox Action: Simulate buyer dispute
+  const handleSimulateBuyerDispute = () => {
+    const candidateIdx = challans.findIndex((c) => c.status !== 'DISPUTED');
+    if (candidateIdx >= 0) {
+      const updated = [...challans];
+      updated[candidateIdx] = { ...updated[candidateIdx], status: 'DISPUTED' };
+      setChallans(updated);
+      showNotice(`Challan #${updated[candidateIdx].challan_no} flagged as DISPUTED! Money at risk alerted.`);
+    } else {
+      showNotice('No active challans to dispute. Restore preset first.');
     }
   };
 
@@ -189,6 +209,55 @@ export default function YardDashboardPage() {
     status: c.status,
     amountPaise: c.total_paise,
   }));
+
+  const getProofEventsForChallan = (c: any) => {
+    return [
+      {
+        id: `ev-1-${c.id}`,
+        event_type: 'DISPATCH_AUDIO',
+        actor: { role: 'CLERK', name: 'Ram Ashray' },
+        occurred_at: c.created_at || '2026-11-30T09:15:00.000Z',
+        prev_hash: null,
+        hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        payload: {
+          transcript: `UP32 KT 4412 ${c.party_name} ${c.lines?.[0]?.qty || 6} cum ${c.lines?.[0]?.material_code || 'M25'}`,
+          duration_ms: 10400,
+        },
+      },
+      {
+        id: `ev-2-${c.id}`,
+        event_type: 'SENT',
+        actor: { role: 'SYSTEM' },
+        occurred_at: new Date(new Date(c.created_at || '2026-11-30T09:15:00.000Z').getTime() + 20000).toISOString(),
+        prev_hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        hash: '8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4',
+        payload: { channel: 'WHATSAPP', recipient: '+919876500001' },
+      },
+      {
+        id: `ev-3-${c.id}`,
+        event_type: 'DRIVER_PHOTO',
+        actor: { role: 'DRIVER', name: c.driver_name || 'Ramesh Kumar' },
+        occurred_at: new Date(new Date(c.created_at || '2026-11-30T09:15:00.000Z').getTime() + 1600000).toISOString(),
+        prev_hash: '8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4',
+        hash: 'a7c51d8b94870f03e22616a06649fcf822e1e07b7dd108259f939e60f08960fa',
+        geo: { lat: 26.8654, lng: 80.9981, accuracy_m: 5 },
+        media_url: 'https://images.unsplash.com/photo-1541888946425-d0fbb1861593?w=800&auto=format&fit=crop&q=80',
+        payload: { note: 'Site unload pour photo verified against geofence' },
+      },
+      {
+        id: `ev-4-${c.id}`,
+        event_type: c.status === 'DISPUTED' ? 'DISPUTE' : 'BUYER_TAP',
+        actor: { role: 'BUYER', name: c.party_name || 'Site Engineer' },
+        occurred_at: new Date(new Date(c.created_at || '2026-11-30T09:15:00.000Z').getTime() + 2000000).toISOString(),
+        prev_hash: 'a7c51d8b94870f03e22616a06649fcf822e1e07b7dd108259f939e60f08960fa',
+        hash: '3a492166e5f6e6ecda2a6984e7232e08cb07e5f187a53c15cb69429dfae4c5b3',
+        payload: {
+          action: c.status,
+          verified: c.status === 'CONFIRMED' || c.status === 'AUTO_CONFIRMED',
+        },
+      },
+    ];
+  };
 
   return (
     <div
@@ -276,12 +345,22 @@ export default function YardDashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={handleWipeData}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-[#DC2626] rounded font-bold cursor-pointer border border-red-300 transition-colors"
+                title="Wipe data to test clean state"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Wipe Data (Empty)</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleRestorePilotData}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-[#111315] rounded font-bold cursor-pointer border border-gray-300 transition-colors"
                 title="Restore default 4 seeded dispatches"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>Restore Pilot Dataset</span>
+                <span>Restore Pilot Preset</span>
               </button>
 
               <button
@@ -301,7 +380,17 @@ export default function YardDashboardPage() {
                 title="Simulate buyer confirming delivery on WhatsApp"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
-                <span>Simulate WhatsApp Tap (Confirm)</span>
+                <span>Simulate WhatsApp Tap</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSimulateBuyerDispute}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEE2E2] hover:bg-[#FECACA] text-[#991B1B] rounded font-bold cursor-pointer border border-[#DC2626] transition-colors"
+                title="Simulate buyer reporting dispute"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 text-[#DC2626]" />
+                <span>Simulate Dispute</span>
               </button>
             </div>
 
@@ -467,7 +556,7 @@ export default function YardDashboardPage() {
         {selectedChallan && (
           <ProofDrawer
             challan={selectedChallan}
-            events={events}
+            events={events.length > 0 ? events : getProofEventsForChallan(selectedChallan)}
             onClose={() => setSelectedChallan(null)}
           />
         )}

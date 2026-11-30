@@ -110,11 +110,14 @@ export default function GateDispatchPage() {
   const [showOverrideModal, setShowOverrideModal] = useState<boolean>(false);
   const [overrideReasonCode, setOverrideReasonCode] = useState<string>('DENSE_MIX');
   const [overrideNotes, setOverrideNotes] = useState<string>('');
+  const [emptyHint, setEmptyHint] = useState<boolean>(false);
   const [activeProvenanceSegment, setActiveProvenanceSegment] = useState<[number, number] | undefined>(undefined);
 
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const pressStartTimeRef = useRef<number>(0);
+  const autoStopTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Monitor online status and outbox
+  // Monitor online status, outbox, and URL preset param
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
@@ -123,6 +126,18 @@ export default function GateDispatchPage() {
     window.addEventListener('offline', handleOffline);
 
     refreshOutbox();
+
+    // Check for preset query parameter (e.g. from quick poster links)
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const presetId = urlParams.get('preset');
+      if (presetId) {
+        const found = PRESETS.find((p) => p.id === presetId);
+        if (found) {
+          stopRecordingAndProcess(found.transcript);
+        }
+      }
+    }
 
     return () => {
       window.removeEventListener('online', handleOnline);
@@ -186,6 +201,35 @@ export default function GateDispatchPage() {
     }
   };
 
+  const handlePointerDown = () => {
+    pressStartTimeRef.current = Date.now();
+    startRecording();
+  };
+
+  const handlePointerUp = () => {
+    const duration = Date.now() - pressStartTimeRef.current;
+    if (duration > 350) {
+      if (autoStopTimeoutRef.current) clearTimeout(autoStopTimeoutRef.current);
+      stopRecordingAndProcess();
+    }
+  };
+
+  const handleMicClick = () => {
+    const duration = Date.now() - pressStartTimeRef.current;
+    if (duration <= 350) {
+      if (isRecording) {
+        if (autoStopTimeoutRef.current) clearTimeout(autoStopTimeoutRef.current);
+        stopRecordingAndProcess();
+      } else {
+        startRecording();
+        if (autoStopTimeoutRef.current) clearTimeout(autoStopTimeoutRef.current);
+        autoStopTimeoutRef.current = setTimeout(() => {
+          stopRecordingAndProcess();
+        }, 3000);
+      }
+    }
+  };
+
   const speakHinglishSummary = (d: PipelineDraft) => {
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
 
@@ -207,7 +251,17 @@ export default function GateDispatchPage() {
 
   // Submit & Approve action
   const handleApproveAndSend = async () => {
-    if (!draft || !draft.resolved.vehicle || !draft.resolved.party || !draft.resolved.quantity) {
+    if (!draft) {
+      sound.playBeep();
+      setEmptyHint(true);
+      setTimeout(() => setEmptyHint(false), 6000);
+      return;
+    }
+
+    if (!draft.resolved.vehicle || !draft.resolved.party || !draft.resolved.quantity) {
+      sound.playErrorBuzz();
+      setEmptyHint(true);
+      setTimeout(() => setEmptyHint(false), 6000);
       return;
     }
 
@@ -441,15 +495,16 @@ export default function GateDispatchPage() {
           <section className="pt-1">
             <button
               type="button"
-              onMouseDown={startRecording}
-              onMouseUp={() => stopRecordingAndProcess()}
+              onClick={handleMicClick}
+              onMouseDown={handlePointerDown}
+              onMouseUp={handlePointerUp}
               onTouchStart={(e) => {
                 e.preventDefault();
-                startRecording();
+                handlePointerDown();
               }}
               onTouchEnd={(e) => {
                 e.preventDefault();
-                stopRecordingAndProcess();
+                handlePointerUp();
               }}
               disabled={isProcessing}
               className={`w-full py-5 sm:py-6 rounded-xl flex items-center justify-center gap-4 select-none font-mono transition-all shadow-xl active:scale-95 cursor-pointer border-4 ${
@@ -655,20 +710,24 @@ export default function GateDispatchPage() {
               )}
 
               {/* Primary Dispatch Action */}
-              <div className="pt-2">
+              <div className="pt-2 space-y-2">
                 <button
                   type="button"
                   onClick={handleApproveAndSend}
-                  disabled={!draft?.readyToApprove && !draft?.needsOverride}
                   className={`w-full py-4 px-4 rounded font-mono font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] cursor-pointer ${
                     !draft
-                      ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                      ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#78350F] border-2 border-[#CA8A04]'
                       : draft.needsOverride
-                      ? 'bg-[#DC2626] hover:bg-[#B91C1C] text-white'
-                      : 'bg-[#111315] hover:bg-black text-[#FBBF24]'
+                      ? 'bg-[#DC2626] hover:bg-[#B91C1C] text-white border-2 border-[#991B1B]'
+                      : 'bg-[#111315] hover:bg-black text-[#FBBF24] border-2 border-[#111315]'
                   }`}
                 >
-                  {draft?.needsOverride ? (
+                  {!draft ? (
+                    <>
+                      <Sparkles className="w-5 h-5 text-[#B45309]" />
+                      <span>Ready to Dispatch (बोलें या परिदृश्य चुनें)</span>
+                    </>
+                  ) : draft.needsOverride ? (
                     <>
                       <AlertTriangle className="w-5 h-5 text-[#FEF08A]" />
                       <span>Capacity Override & Send (कारण सहित भेजें)</span>
@@ -680,6 +739,22 @@ export default function GateDispatchPage() {
                     </>
                   )}
                 </button>
+
+                {emptyHint && (
+                  <div className="p-3 bg-[#FEF3C7] border-2 border-[#F59E0B] text-[#92400E] rounded text-xs font-mono flex flex-wrap items-center justify-between gap-2 shadow-sm animate-fadeIn">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
+                      <span>कृपया पहले पीला माइक बटन दबाकर बोलें या प्रीसेट चुनें:</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => stopRecordingAndProcess(PRESETS[0].transcript)}
+                      className="px-2.5 py-1 bg-[#111315] text-[#FBBF24] rounded font-bold hover:bg-black cursor-pointer shrink-0"
+                    >
+                      Load Scenario A ➔
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}

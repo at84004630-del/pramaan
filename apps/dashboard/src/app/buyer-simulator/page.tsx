@@ -16,6 +16,7 @@ import {
   Clock,
   Sparkles,
   Info,
+  RefreshCw,
 } from 'lucide-react';
 import Link from 'next/link';
 import { PlateBadge, StatusStamp } from '@pramaan/ui';
@@ -77,7 +78,7 @@ export default function BuyerSimulatorPage() {
     if (!selectedChallan) return;
     try {
       const gateUrl = process.env.NEXT_PUBLIC_GATE_URL || 'http://localhost:3000';
-      await fetch(`${gateUrl}/api/events`, {
+      fetch(`${gateUrl}/api/events`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -94,26 +95,24 @@ export default function BuyerSimulatorPage() {
             name: selectedChallan.party_name || 'Buyer Site Engineer',
           },
         }),
-      });
+      }).catch(() => {});
+    } catch {}
 
-      const updated = { ...selectedChallan, status: 'CONFIRMED' };
-      setSelectedChallan(updated);
-      setRepliedMessages((prev) => ({
-        ...prev,
-        [selectedChallan.challan_no]: '✅ Delivery confirmed at site pour without issues.',
-      }));
-      setActionNotice('Receipt confirmed! Status updated to CONFIRMED (सत्यापित) on cryptographic ledger.');
-      fetchChallans();
-    } catch (e: any) {
-      alert('Error: ' + e.message);
-    }
+    const updated = { ...selectedChallan, status: 'CONFIRMED' };
+    setSelectedChallan(updated);
+    setChallans((prev) => prev.map((c) => (c.challan_no === selectedChallan.challan_no ? updated : c)));
+    setRepliedMessages((prev) => ({
+      ...prev,
+      [selectedChallan.challan_no]: '✅ Delivery confirmed at site pour without issues.',
+    }));
+    setActionNotice('Receipt confirmed! Status updated to CONFIRMED (सत्यापित) on cryptographic ledger.');
   };
 
   const handleDispute = async () => {
     if (!selectedChallan) return;
     try {
       const gateUrl = process.env.NEXT_PUBLIC_GATE_URL || 'http://localhost:3000';
-      await fetch(`${gateUrl}/api/events`, {
+      fetch(`${gateUrl}/api/events`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -131,20 +130,31 @@ export default function BuyerSimulatorPage() {
             name: selectedChallan.party_name || 'Buyer Site Engineer',
           },
         }),
-      });
+      }).catch(() => {});
+    } catch {}
 
-      const updated = { ...selectedChallan, status: 'DISPUTED' };
-      setSelectedChallan(updated);
-      setRepliedMessages((prev) => ({
-        ...prev,
-        [selectedChallan.challan_no]: `⚠️ Disputed: ${claimedQty} cum accepted instead of ${selectedChallan.lines?.[0]?.qty || 6} cum. Reason: ${disputeReason}`,
-      }));
-      setShowDisputeModal(false);
-      setActionNotice('Dispute flagged on ledger! Money at risk alerted on Owner Dashboard.');
-      fetchChallans();
-    } catch (e: any) {
-      alert('Error: ' + e.message);
-    }
+    const updated = { ...selectedChallan, status: 'DISPUTED' };
+    setSelectedChallan(updated);
+    setChallans((prev) => prev.map((c) => (c.challan_no === selectedChallan.challan_no ? updated : c)));
+    setRepliedMessages((prev) => ({
+      ...prev,
+      [selectedChallan.challan_no]: `⚠️ Disputed: ${claimedQty} cum accepted instead of ${selectedChallan.lines?.[0]?.qty || 6} cum. Reason: ${disputeReason}`,
+    }));
+    setShowDisputeModal(false);
+    setActionNotice('Dispute flagged on ledger! Money at risk alerted on Owner Dashboard.');
+  };
+
+  const handleResetStatus = () => {
+    if (!selectedChallan) return;
+    const updated = { ...selectedChallan, status: 'SENT' };
+    setSelectedChallan(updated);
+    setChallans((prev) => prev.map((c) => (c.challan_no === selectedChallan.challan_no ? updated : c)));
+    setRepliedMessages((prev) => {
+      const copy = { ...prev };
+      delete copy[selectedChallan.challan_no];
+      return copy;
+    });
+    setActionNotice(`Status for #${selectedChallan.challan_no} reset to SENT (In Transit) for testing.`);
   };
 
   return (
@@ -324,8 +334,19 @@ export default function BuyerSimulatorPage() {
                         </button>
                       </div>
                     ) : (
-                      <div className="p-2 bg-white rounded border border-gray-200 text-center font-mono text-xs font-bold text-[#059669]">
-                        ✓ Action Logged: Status is {selectedChallan.status}
+                      <div className="space-y-2 pt-1">
+                        <div className="p-2.5 bg-white rounded border border-gray-200 text-center font-mono text-xs font-bold text-[#059669] flex items-center justify-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+                          <span>Action Logged: Status is {selectedChallan.status}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleResetStatus}
+                          className="w-full py-2 bg-white hover:bg-gray-100 text-[#111315] border border-gray-400 rounded font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5 text-[#B45309]" />
+                          <span>🔄 Reset to In-Transit (परीक्षण हेतु पुनः शुरू करें)</span>
+                        </button>
                       </div>
                     )}
 

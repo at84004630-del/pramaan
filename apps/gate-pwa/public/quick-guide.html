@@ -107,12 +107,19 @@
     .step-example {
       background: #FEF08A;
       border: 1px solid #78350F;
-      padding: 6px;
+      padding: 8px;
       margin-top: 8px;
       font-size: 11px;
       font-family: monospace;
-      border-radius: 3px;
+      border-radius: 4px;
       text-align: left;
+      transition: all 0.2s ease;
+    }
+    .clickable-preset:hover {
+      background: #FDE047;
+      border-color: #000;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      transform: translateY(-1px);
     }
 
     .notice-box {
@@ -156,6 +163,19 @@
   </style>
 </head>
 <body>
+  <div style="background: #111315; color: #FBBF24; padding: 10px 16px; margin: -15px -15px 15px -15px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; font-family: monospace; font-size: 13px; font-weight: bold; border-bottom: 3px solid #FBBF24; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #FBBF24;"></span>
+      <span>PRAMAAN YARD POSTER (प्रिंट गाइड)</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+      <a href="http://localhost:3000" style="background: #FBBF24; color: #111315; text-decoration: none; padding: 6px 12px; border-radius: 4px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">🎙️ Open Gate PWA</a>
+      <a href="http://localhost:3001" style="background: #374151; color: white; text-decoration: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">📊 Yard Dashboard</a>
+      <a href="http://localhost:3001/replay" style="background: #2563EB; color: white; text-decoration: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">▶️ Replay Demo</a>
+      <button onclick="window.print()" style="background: white; color: black; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-family: monospace;">🖨️ Print Poster</button>
+    </div>
+  </div>
+
   <div class="poster-border">
     <div class="corner-bolt tl"></div>
     <div class="corner-bolt tr"></div>
@@ -174,9 +194,10 @@
         <div class="step-num">१</div>
         <div class="step-title">बटन दबाकर बोलें</div>
         <div class="step-desc">नीचे का पीला माइक बटन दबाए रखें और 10 सेकंड में सामान्य भाषा में बोलें।</div>
-        <div class="step-example">
+        <a href="http://localhost:3000/?preset=a" style="text-decoration: none; color: inherit; display: block;" class="step-example clickable-preset">
+          <div style="font-weight: 900; color: #78350F; margin-bottom: 2px;">🎙️ Scenario A (Click to test in Gate PWA) ➔</div>
           "गाड़ी UP32 KT 4412, M25, 6 cum, वर्मा कंस्ट्रक्शन विभूति खंड, रमेश को 500 भत्ता।"
-        </div>
+        </a>
       </div>
 
       <!-- Step 2 -->
@@ -184,12 +205,13 @@
         <div class="step-num">२</div>
         <div class="step-title">स्क्रीन पर जांचें</div>
         <div class="step-desc">गाड़ी नंबर, माल का ग्रेड, मात्रा और साइट स्क्रीन पर तुरंत भर जाएगी।</div>
-        <div class="step-example">
-          • गाड़ी: UP32 KT 4412<br>
-          • खरीदार: Verma Const.<br>
-          • माल: 6 cum (M25)<br>
-          • साइट: Vibhuti Khand
-        </div>
+        <a href="http://localhost:3000/?preset=b" style="text-decoration: none; color: inherit; display: block;" class="step-example clickable-preset">
+          <div style="font-weight: 900; color: #78350F; margin-bottom: 2px;">⚡ Scenario B (Disambiguate Site) ➔</div>
+          • गाड़ी: UP32 MN 8810<br>
+          • खरीदार: Shree Balaji Infra<br>
+          • माल: 5.5 cum (M30)<br>
+          • साइट: Shaheed Path Site #1
+        </a>
       </div>
 
       <!-- Step 3 -->
@@ -197,11 +219,12 @@
         <div class="step-num">३</div>
         <div class="step-title">स्वीकृत कर भेजें</div>
         <div class="step-desc">"Approve & Send" दबाएं। खरीदार के इंजीनियर को व्हाट्सएप पर डिजिटल पर्ची तुरंत पहुंच जाएगी।</div>
-        <div class="step-example">
+        <a href="http://localhost:3001/buyer-simulator" style="text-decoration: none; color: inherit; display: block;" class="step-example clickable-preset">
+          <div style="font-weight: 900; color: #78350F; margin-bottom: 2px;">📱 WhatsApp Delivery Loop ➔</div>
           • नो ऐप इंस्टॉल आवश्यक<br>
-          • 1-टैप स्वीकृति<br>
+          • 1-टैप व्हाट्सएप रसीद<br>
           • ड्राइवर अनलोडिंग फोटो लिंक
-        </div>
+        </a>
       </div>
     </div>
 
