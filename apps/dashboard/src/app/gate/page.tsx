@@ -165,6 +165,7 @@ export default function GateDispatchPage() {
 
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const streamTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const liveExtractionTimerRef = useRef<NodeJS.Timeout | null>(null);
   const recognitionRef = useRef<any>(null);
   const userSpokenTextRef = useRef<string>('');
 
@@ -326,6 +327,15 @@ export default function GateDispatchPage() {
           if (currentSpoken) {
             userSpokenTextRef.current = currentSpoken;
             setStreamingTranscript(currentSpoken);
+
+            // Real-time live extraction while user is speaking!
+            if (liveExtractionTimerRef.current) clearTimeout(liveExtractionTimerRef.current);
+            liveExtractionTimerRef.current = setTimeout(async () => {
+              try {
+                const liveDraft = await processDispatchVoice(YARD_CONTEXT, { directTranscript: currentSpoken });
+                setDraft(liveDraft);
+              } catch {}
+            }, 200);
           }
         };
 
@@ -420,17 +430,18 @@ export default function GateDispatchPage() {
 
     const nextSerial = `CH-2026-0${Math.floor(100 + Math.random() * 900)}`;
     const totalPaise =
-      (draft.resolved.quantity || 6) *
-      (draft.resolved.material?.default_rate_paise || 520000);
+      draft.resolved.totalPaise ||
+      (draft.resolved.quantity || draft.raw?.rawQuantity || 6) *
+        (draft.resolved.material?.default_rate_paise || 520000);
 
     const resolvedPayload = {
-      party_name: draft.resolved.party?.name || 'Verma Constructions',
-      site_name: draft.resolved.site?.name || 'Vibhuti Khand Site #2',
-      vehicle_plate: draft.resolved.vehicle?.plate || 'UP32 KT 4412',
-      driver_name: draft.resolved.driver?.name || 'Ramesh Kumar',
-      material_code: draft.resolved.material?.code || 'M25',
-      quantity: draft.resolved.quantity || 6.0,
-      unit: draft.resolved.unit || 'cum',
+      party_name: draft.resolved.party?.name || draft.raw?.rawParty || 'Verma Constructions',
+      site_name: draft.resolved.site?.name || draft.raw?.rawSite || 'Vibhuti Khand Site #2',
+      vehicle_plate: draft.resolved.vehicle?.plate || draft.raw?.rawPlate || 'UP32 KT 4412',
+      driver_name: draft.resolved.driver?.name || draft.raw?.rawDriver || 'Ramesh Kumar',
+      material_code: draft.resolved.material?.code || draft.raw?.rawMaterial || 'M25',
+      quantity: draft.resolved.quantity || draft.raw?.rawQuantity || 6.0,
+      unit: draft.resolved.unit || draft.raw?.rawUnit || 'cum',
       rate_paise: draft.resolved.material?.default_rate_paise || 520000,
       total_paise: totalPaise,
       driver_advance_paise: draft.resolved.driverAdvancePaise || 50000,
@@ -457,9 +468,41 @@ export default function GateDispatchPage() {
       challan_no: nextSerial,
       status: 'SENT',
       ...resolvedPayload,
-      material_name: 'Ready-Mix Concrete',
+      material_name: draft.resolved.material?.name || 'Ready-Mix Concrete',
       created_at: new Date().toISOString(),
       offline: !isOnline,
+    };
+
+    // Helper to persist into live challans storage so dashboard instantly shows it
+    const syncToLocalStorage = (record: any) => {
+      try {
+        if (typeof window !== 'undefined') {
+          const stored = JSON.parse(localStorage.getItem('pramaan_live_challans') || '[]');
+          const newEntry = {
+            id: `ch-user-${Date.now()}`,
+            challan_no: record.challan_no,
+            status: 'SENT',
+            party_name: record.party_name,
+            site_name: record.site_name,
+            vehicle_plate: record.vehicle_plate,
+            driver_name: record.driver_name,
+            total_paise: record.total_paise,
+            created_at: new Date().toISOString(),
+            lines: [
+              {
+                material_code: record.material_code,
+                qty: record.quantity,
+                unit: record.unit,
+                rate_paise: record.rate_paise,
+                amount_paise: record.total_paise,
+              },
+            ],
+          };
+          const updatedList = [newEntry, ...stored.filter((c: any) => c.challan_no !== record.challan_no)];
+          localStorage.setItem('pramaan_live_challans', JSON.stringify(updatedList));
+          window.dispatchEvent(new Event('pramaan_challans_updated'));
+        }
+      } catch {}
     };
 
     try {
@@ -484,6 +527,7 @@ export default function GateDispatchPage() {
         await refreshOutbox();
       }
 
+      syncToLocalStorage(confirmedRecord);
       sound.playSuccessChime();
       if ('vibrate' in navigator) navigator.vibrate([40, 20, 60]);
 
@@ -494,6 +538,7 @@ export default function GateDispatchPage() {
     } catch {
       await enqueueOutboxDispatch(outboxItem);
       await refreshOutbox();
+      syncToLocalStorage(confirmedRecord);
       sound.playSuccessChime();
       setApprovedChallan(confirmedRecord);
       setDraft(null);

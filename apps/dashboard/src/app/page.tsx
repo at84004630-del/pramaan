@@ -35,6 +35,7 @@ import { MoneyAtRisk } from '@/components/MoneyAtRisk';
 import { ProofDrawer } from '@/components/ProofDrawer';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ExportModal } from '@/components/ExportModal';
+import { QuickVoiceModal } from '@/components/QuickVoiceModal';
 
 // Guaranteed initial pilot dataset so dashboard is never empty on load
 const INITIAL_PILOT_CHALLANS = [
@@ -97,14 +98,54 @@ export default function YardDashboardPage() {
   const [selectedChallan, setSelectedChallan] = useState<any | null>(null);
   const [sandboxNotification, setSandboxNotification] = useState<string | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
+  const [isVoiceModalOpen, setIsVoiceModalOpen] = useState<boolean>(false);
   const [showSandbox, setShowSandbox] = useState<boolean>(false);
 
   useEffect(() => {
     fetchDashboardData();
 
+    // 1. Sync user-created dispatches from localStorage
+    try {
+      const stored = localStorage.getItem('pramaan_live_challans');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setChallans((prev) => {
+            const existingNos = new Set(parsed.map((p: any) => p.challan_no));
+            const remaining = prev.filter((p) => !existingNos.has(p.challan_no));
+            return [...parsed, ...remaining];
+          });
+        }
+      }
+    } catch {}
+
+    // 2. Event listener for live updates across tabs or gate terminal
+    const handleUpdate = () => {
+      try {
+        const stored = localStorage.getItem('pramaan_live_challans');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setChallans((prev) => {
+              const existingNos = new Set(parsed.map((p: any) => p.challan_no));
+              const remaining = prev.filter((p) => !existingNos.has(p.challan_no));
+              return [...parsed, ...remaining];
+            });
+          }
+        }
+      } catch {}
+    };
+
+    window.addEventListener('pramaan_challans_updated', handleUpdate);
+    window.addEventListener('storage', handleUpdate);
+
     const handleOpenExport = () => setIsExportModalOpen(true);
     window.addEventListener('open-export-modal', handleOpenExport);
-    return () => window.removeEventListener('open-export-modal', handleOpenExport);
+    return () => {
+      window.removeEventListener('pramaan_challans_updated', handleUpdate);
+      window.removeEventListener('storage', handleUpdate);
+      window.removeEventListener('open-export-modal', handleOpenExport);
+    };
   }, []);
 
   const fetchDashboardData = async () => {
@@ -113,41 +154,56 @@ export default function YardDashboardPage() {
       if (!res.ok) return;
       const data = await res.json();
       if (data.challans && data.challans.length > 0) {
-        setChallans(data.challans);
+        setChallans((prev) => {
+          // Keep user-created challans at top, merge API items
+          const userChallans = prev.filter((p) => p.id && p.id.startsWith('ch-'));
+          const userNos = new Set(userChallans.map((u) => u.challan_no));
+          const apiRemaining = data.challans.filter((c: any) => !userNos.has(c.challan_no));
+          return [...userChallans, ...apiRemaining];
+        });
       }
       setEvents(data.events || []);
     } catch {}
   };
 
+  // Live Voice Dispatch from user's voice
+  const handleVoiceChallanCreated = (newRecord: any) => {
+    setChallans((prev) => {
+      const updated = [newRecord, ...prev.filter((c) => c.challan_no !== newRecord.challan_no)];
+      try {
+        localStorage.setItem('pramaan_live_challans', JSON.stringify(updated));
+        window.dispatchEvent(new Event('pramaan_challans_updated'));
+      } catch {}
+      return updated;
+    });
+    showNotice(
+      `✅ New Spoken Dispatch #${newRecord.challan_no} created for ${newRecord.party_name} (${newRecord.vehicle_plate} • ₹${(
+        (newRecord.total_paise || 0) / 100
+      ).toLocaleString('en-IN')})! Dispatched to Buyer WhatsApp.`
+    );
+  };
+
   // Demo Sandbox Action: Reset to fresh Lucknow pilot state
   const handleRestorePilotData = () => {
     setChallans(INITIAL_PILOT_CHALLANS);
+    try {
+      localStorage.setItem('pramaan_live_challans', JSON.stringify(INITIAL_PILOT_CHALLANS));
+    } catch {}
     showNotice('Lucknow Pilot dataset restored (4 dispatches, ₹1,24,800 active volume).');
   };
 
   // Demo Sandbox Action: Wipe data to test from empty slate
   const handleWipeData = () => {
     setChallans([]);
+    try {
+      localStorage.removeItem('pramaan_live_challans');
+    } catch {}
     showNotice('State wiped to clean slate (0 dispatches). Money at risk is ₹0.');
   };
 
   // Demo Sandbox Action: Simulate live voice dispatch from gate
   const handleSimulateNewVoiceDispatch = () => {
-    const nextNo = `CH-2026-0${100 + challans.length + 1}`;
-    const newDispatch = {
-      id: `sim-${Date.now()}`,
-      challan_no: nextNo,
-      status: 'SENT',
-      party_name: 'Verma Constructions',
-      site_name: 'Vibhuti Khand Site #2, Gomti Nagar',
-      vehicle_plate: 'UP32 KT 4412',
-      driver_name: 'Ramesh Kumar',
-      total_paise: 3120000,
-      created_at: new Date().toISOString(),
-      lines: [{ material_code: 'M25', qty: 6.0, unit: 'cum', rate_paise: 520000, amount_paise: 3120000 }],
-    };
-    setChallans([newDispatch, ...challans]);
-    showNotice(`Voice dispatch captured: #${nextNo} (UP32 KT 4412 • 6 cum M25) sent to WhatsApp.`);
+    setIsVoiceModalOpen(true);
   };
 
   // Demo Sandbox Action: Simulate buyer confirmation
@@ -311,13 +367,22 @@ export default function YardDashboardPage() {
               <span>Export Excel / Tally</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => setIsVoiceModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 rounded-xl text-xs font-sans font-black cursor-pointer shadow-sm hover:shadow transition-all"
+              title="Speak to create a delivery challan instantly (बोलकर चालान बनाएं)"
+            >
+              <Mic className="w-4 h-4 text-slate-950 animate-pulse" />
+              <span>🎙️ Quick Spoken Dispatch</span>
+            </button>
+
             <Link
               href="/gate"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-sans font-bold cursor-pointer shadow-xs transition-colors"
-              title="Open Voice Weighbridge Gate Terminal"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-sans font-bold cursor-pointer transition-colors"
+              title="Open Full Voice Weighbridge Gate Terminal"
             >
-              <Mic className="w-4 h-4 text-slate-950" />
-              <span>+ Spoken Gate Dispatch</span>
+              <span>Gate Terminal ↗</span>
             </Link>
 
             <LanguageToggle language={lang} onChange={setLang} />
@@ -587,6 +652,14 @@ export default function YardDashboardPage() {
           isOpen={isExportModalOpen}
           onClose={() => setIsExportModalOpen(false)}
           challans={challans}
+        />
+
+        {/* 7. Quick Spoken Voice Dispatch Modal */}
+        <QuickVoiceModal
+          isOpen={isVoiceModalOpen}
+          onClose={() => setIsVoiceModalOpen(false)}
+          onChallanCreated={handleVoiceChallanCreated}
+          currentChallanCount={challans.length}
         />
       </div>
     </div>

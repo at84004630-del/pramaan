@@ -22,12 +22,49 @@ const HINDI_NUMBER_PAIRS: Record<string, string> = {
   shunya: '0',
 };
 
+const DEVANAGARI_TRANSLATIONS: Record<string, string> = {
+  'यूपी': 'UP',
+  'यु पी': 'UP',
+  'यू पी': 'UP',
+  'केटी': 'KT',
+  'के टी': 'KT',
+  'एमएन': 'MN',
+  'एम एन': 'MN',
+  'बीआर': 'BR',
+  'बी आर': 'BR',
+  'एमपी': 'MP',
+  'डीएल': 'DL',
+  'एचआर': 'HR',
+  'जेपी': 'JP',
+  'गाड़ी': 'GAADI',
+  'गाडी': 'GAADI',
+  'ट्रक': 'TRUCK',
+  '०': '0',
+  '१': '1',
+  '२': '2',
+  '३': '3',
+  '४': '4',
+  '५': '5',
+  '६': '6',
+  '७': '7',
+  '८': '8',
+  '९': '9',
+};
+
 /**
- * Phonetically parses and standardizes spoken Hindi plate strings:
+ * Phonetically parses and standardizes spoken Hindi & Devanagari plate strings:
  * "U P battis K T chavalis barah" -> "UP32 KT 4412"
+ * "गाड़ी यूपी ३२ केटी ४४१२" -> "UP32 KT 4412"
  */
 export function normalizeSpokenPlateText(text: string): string {
-  let cleaned = text.toUpperCase();
+  let cleaned = text;
+
+  // Replace Devanagari digits and Hindi state/RTO codes first
+  for (const [dev, lat] of Object.entries(DEVANAGARI_TRANSLATIONS)) {
+    cleaned = cleaned.split(dev).join(lat);
+  }
+
+  cleaned = cleaned.toUpperCase();
 
   // "U P " -> "UP "
   cleaned = cleaned.replace(/\bU\s*P\b/gi, 'UP');
@@ -87,7 +124,7 @@ export function compactPlate(plate: string): string {
 
 /**
  * Snaps a candidate plate against a yard's registered fleet.
- * Returns the exact matched vehicle, or closest match if above confidence threshold.
+ * Supports exact plate, candidate plate, or terminal 4-digit number (e.g., "4412", "gaadi 8810").
  */
 export function snapPlateToYardFleet(
   candidateText: string,
@@ -97,55 +134,64 @@ export function snapPlateToYardFleet(
   confidence: number;
   extractedRaw: string;
 } {
+  const normalizedText = normalizeSpokenPlateText(candidateText);
+  const textCompacted = compactPlate(normalizedText);
+
+  // 1. Direct terminal 4-digit matching across fleet
+  // If the clerk speaks "4412", "gaadi 4412", "truck 8810", or "UP 32 4412"
+  for (const v of vehicles) {
+    const compactV = compactPlate(v.plate);
+    const last4 = compactV.slice(-4);
+    if (textCompacted.includes(last4) || new RegExp(`\\b${last4}\\b`).test(normalizedText)) {
+      return {
+        matchedVehicle: v,
+        confidence: 0.98,
+        extractedRaw: v.plate,
+      };
+    }
+  }
+
+  // 2. Standard candidate plate parser
   const candidates = extractCandidatePlates(candidateText);
-  if (candidates.length === 0) {
-    // Fallback: check if any vehicle plate in fleet directly appears inside the raw text
+  if (candidates.length > 0) {
+    const primaryCandidate = candidates[0];
+    const primaryCompact = compactPlate(primaryCandidate);
+
     for (const v of vehicles) {
-      const compacted = compactPlate(v.plate);
-      const textCompacted = compactPlate(normalizeSpokenPlateText(candidateText));
-      if (textCompacted.includes(compacted)) {
+      if (compactPlate(v.plate) === primaryCompact) {
         return {
           matchedVehicle: v,
           confidence: 1.0,
-          extractedRaw: v.plate,
+          extractedRaw: primaryCandidate,
         };
       }
     }
 
-    return { confidence: 0, extractedRaw: '' };
+    const candidateDigits = primaryCandidate.replace(/[^0-9]/g, '');
+    const terminal4 = candidateDigits.slice(-4);
+    if (terminal4.length === 4) {
+      const digitMatch = vehicles.find((v) => compactPlate(v.plate).endsWith(terminal4));
+      if (digitMatch) {
+        return {
+          matchedVehicle: digitMatch,
+          confidence: 0.95,
+          extractedRaw: primaryCandidate,
+        };
+      }
+    }
   }
 
-  const primaryCandidate = candidates[0];
-  const primaryCompact = compactPlate(primaryCandidate);
-
-  // Exact fleet match
+  // 3. Fallback: check if vehicle plate is partially contained in compacted text
   for (const v of vehicles) {
-    if (compactPlate(v.plate) === primaryCompact) {
+    const compacted = compactPlate(v.plate);
+    if (textCompacted.includes(compacted)) {
       return {
         matchedVehicle: v,
         confidence: 1.0,
-        extractedRaw: primaryCandidate,
+        extractedRaw: v.plate,
       };
     }
   }
 
-  // 4-digit terminal number fallback match (e.g. "4412", "8810", "2109")
-  const candidateDigits = primaryCandidate.replace(/[^0-9]/g, '');
-  const terminal4 = candidateDigits.slice(-4);
-
-  if (terminal4.length === 4) {
-    const digitMatch = vehicles.find((v) => compactPlate(v.plate).endsWith(terminal4));
-    if (digitMatch) {
-      return {
-        matchedVehicle: digitMatch,
-        confidence: 0.92,
-        extractedRaw: primaryCandidate,
-      };
-    }
-  }
-
-  return {
-    confidence: 0.5,
-    extractedRaw: primaryCandidate,
-  };
+  return { confidence: 0, extractedRaw: '' };
 }

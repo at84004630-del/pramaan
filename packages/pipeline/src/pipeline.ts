@@ -11,6 +11,7 @@ import { getSttProvider } from './adapters/stt/index.js';
 import { getExtractionProvider } from './adapters/extraction/index.js';
 import { validateDraftChallan } from './validator.js';
 import { findBestMatch } from './fuzzy.js';
+import { snapPlateToYardFleet } from './normalizers/plates.js';
 
 export interface PipelineOptions {
   sttAudioInput?: ArrayBuffer | Blob | string;
@@ -74,35 +75,70 @@ export async function processDispatchVoice(
   // 3. Resolve entities against yard context
   const resolved: ResolvedEntities = {};
 
-  // Resolve Vehicle
-  if (raw.rawPlate) {
+  // Resolve Vehicle: first check yard fleet snap (supports 4-digit terminal, Hindi phonetics)
+  const plateSnap = snapPlateToYardFleet(transcript.text, context.vehicles);
+  if (plateSnap.matchedVehicle) {
+    resolved.vehicle = plateSnap.matchedVehicle;
+  } else if (raw.rawPlate) {
     const compactRaw = raw.rawPlate.replace(/[^A-Z0-9]/gi, '').toUpperCase();
     const vehicle = context.vehicles.find(
       (v) => v.plate.replace(/[^A-Z0-9]/gi, '').toUpperCase() === compactRaw
     );
     if (vehicle) {
       resolved.vehicle = vehicle;
+    } else {
+      // Dynamic vehicle creation so spoken plate is never lost
+      resolved.vehicle = {
+        id: `v-custom-${Date.now()}`,
+        yard_id: context.yardId,
+        plate: raw.rawPlate,
+        type: 'MIXER',
+        max_capacity: 6.0,
+        unit: 'cum',
+        created_at: new Date().toISOString(),
+      };
     }
   }
 
   // Resolve Party
   if (raw.rawParty) {
-    const partyMatch = findBestMatch(raw.rawParty, context.parties, (p) => p.name, 0.6);
+    const partyMatch = findBestMatch(raw.rawParty, context.parties, (p) => p.name, 0.55);
     if (partyMatch) {
       resolved.party = partyMatch.item;
+    } else {
+      // Custom spoken party
+      resolved.party = {
+        id: `p-custom-${Date.now()}`,
+        yard_id: context.yardId,
+        name: raw.rawParty,
+        phone: '+919876543210',
+        credit_limit_paise: 50000000,
+        auto_confirm_window_hours: 4,
+        created_at: new Date().toISOString(),
+      };
     }
   }
 
   // Resolve Site
   if (raw.rawSite) {
-    const siteMatch = findBestMatch(raw.rawSite, context.sites, (s) => s.name, 0.65);
+    const siteMatch = findBestMatch(raw.rawSite, context.sites, (s) => s.name, 0.55);
     if (siteMatch) {
       resolved.site = siteMatch.item;
+    } else if (resolved.party) {
+      resolved.site = {
+        id: `s-custom-${Date.now()}`,
+        yard_id: context.yardId,
+        party_id: resolved.party.id,
+        name: raw.rawSite,
+        address: `${raw.rawSite}, Lucknow`,
+        created_at: new Date().toISOString(),
+      };
     }
   } else if (resolved.party) {
-    // If party has exactly 1 site, auto-resolve
     const sitesForParty = context.sites.filter((s) => s.party_id === resolved.party!.id);
     if (sitesForParty.length === 1) {
+      resolved.site = sitesForParty[0];
+    } else if (sitesForParty.length > 1) {
       resolved.site = sitesForParty[0];
     }
   }
@@ -113,18 +149,39 @@ export async function processDispatchVoice(
       raw.rawMaterial,
       context.materials,
       (m) => `${m.code} ${m.name}`,
-      0.6
+      0.55
     );
     if (materialMatch) {
       resolved.material = materialMatch.item;
+    } else {
+      const isSteel = /tmt|steel|saria|rebar/i.test(raw.rawMaterial);
+      resolved.material = {
+        id: `m-custom-${Date.now()}`,
+        yard_id: context.yardId,
+        code: raw.rawMaterial,
+        name: isSteel ? '12mm TMT Rebar' : `${raw.rawMaterial} Ready-Mix`,
+        unit: isSteel ? 'ton' : 'cum',
+        default_rate_paise: isSteel ? 6500000 : 520000,
+        created_at: new Date().toISOString(),
+      };
     }
   }
 
   // Resolve Driver
   if (raw.rawDriver) {
-    const driverMatch = findBestMatch(raw.rawDriver, context.drivers, (d) => d.name, 0.7);
+    const driverMatch = findBestMatch(raw.rawDriver, context.drivers, (d) => d.name, 0.6);
     if (driverMatch) {
       resolved.driver = driverMatch.item;
+    } else {
+      resolved.driver = {
+        id: `d-custom-${Date.now()}`,
+        yard_id: context.yardId,
+        name: raw.rawDriver,
+        phone: '+919988776655',
+        license_no: 'UP3220180012345',
+        active: true,
+        created_at: new Date().toISOString(),
+      };
     }
   }
 
@@ -132,6 +189,9 @@ export async function processDispatchVoice(
   if (raw.rawQuantity !== undefined) {
     resolved.quantity = raw.rawQuantity;
     resolved.unit = raw.rawUnit || resolved.material?.unit || resolved.vehicle?.unit || 'cum';
+  } else if (resolved.vehicle) {
+    resolved.quantity = resolved.vehicle.max_capacity;
+    resolved.unit = resolved.vehicle.unit;
   }
 
   // Commercial Calculation
