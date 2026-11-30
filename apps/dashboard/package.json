@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "pnpm --filter @pramaan/db build && pnpm --filter @pramaan/pipeline build && pnpm --filter @pramaan/ui build && next build",
+    "build": "next build",
     "start": "next start -p 3001",
     "test": "vitest run"
   },
