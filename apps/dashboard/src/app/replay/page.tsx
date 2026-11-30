@@ -93,44 +93,58 @@ export default function DispatchReplayPage() {
   return (
     <div
       suppressHydrationWarning
-      className="min-h-screen bg-[#F0F2F5] text-[#111315] p-3 sm:p-6 font-sans"
+      className="min-h-screen bg-slate-50 text-slate-900 p-3 sm:p-6 font-sans space-y-5"
     >
       <div className="max-w-5xl mx-auto space-y-4">
-        {/* Navigation Bar */}
-        <div className="flex items-center justify-between">
+        {/* Navigation & Context Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#111315] hover:text-[#059669] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-sans font-bold text-slate-700 hover:text-slate-950 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 text-slate-500" />
             <span>Back to Yard Command Center</span>
           </Link>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono bg-[#2563EB] text-white px-2.5 py-0.5 rounded font-bold shadow-xs">
-              SCRUBBABLE DEMO TIMELINE
+            <span className="text-xs font-sans bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full font-bold flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+              <span>4-Stage Product Lifecycle Tour</span>
             </span>
           </div>
         </div>
 
+        {/* Evaluator Explainer Card */}
+        <div className="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 text-xs font-sans text-amber-950 flex items-start gap-3 shadow-2xs">
+          <Sparkles className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <div className="font-bold text-sm text-amber-950">
+              Interactive Hackathon Demo Walkthrough (प्रमाण उत्पाद पूर्वावलोकन)
+            </div>
+            <p className="text-amber-800 text-xs leading-relaxed">
+              This interactive tour demonstrates how Pramaan closes the dispute loop in 4 stages: Gate voice input &rarr; WhatsApp confirmation &rarr; Driver GPS unload &rarr; Cryptographic SHA-256 seal. For live yard operation, use <strong>Gate Terminal</strong> or <strong>Yard Command</strong> in the top navigation bar.
+            </p>
+          </div>
+        </div>
+
         {/* Presentation Header */}
-        <div className="bg-white border-2 border-[#111315] p-4 rounded-sm shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-xs flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-lg sm:text-2xl font-mono font-black uppercase text-[#111315]">
-              PRAMAAN DISPATCH REPLAY (प्रमाण रीप्ले)
+            <h1 className="text-lg sm:text-xl font-sans font-extrabold text-slate-950 tracking-tight">
+              Pramaan Dispatch Replay (प्रमाण रीप्ले)
             </h1>
-            <div className="text-xs text-[#48525B] font-mono mt-0.5">
-              4-Stage Proof-of-Delivery Lifecycle • Lucknow Pilot Demo Presentation
+            <div className="text-xs text-slate-500 font-sans mt-0.5">
+              Automated 4-Stage Proof-of-Delivery Lifecycle &bull; Lucknow Pilot Case Study
             </div>
           </div>
 
-          <div className="flex items-center gap-2 font-mono">
+          <div className="flex items-center gap-2 font-sans">
             <button
               type="button"
               onClick={() => setIsPlaying(!isPlaying)}
-              className="px-3.5 py-2 bg-[#111315] hover:bg-black text-[#FBBF24] rounded cursor-pointer transition-all flex items-center gap-1.5 text-xs font-black shadow-sm"
+              className="px-4 py-2 bg-slate-900 hover:bg-black text-amber-400 rounded-xl cursor-pointer transition-all flex items-center gap-2 text-xs font-bold shadow-xs"
             >
               {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              <span>{isPlaying ? 'PAUSE SCRUBBER' : 'AUTO PLAY TIMELINE'}</span>
+              <span>{isPlaying ? 'Pause Auto-Scrubber' : 'Auto-Play Walkthrough'}</span>
             </button>
 
             <button
@@ -139,7 +153,7 @@ export default function DispatchReplayPage() {
                 setIsPlaying(false);
                 setCurrentStep(1);
               }}
-              className="p-2 border border-gray-300 rounded hover:bg-gray-100 cursor-pointer text-xs"
+              className="p-2 border border-slate-200 rounded-xl hover:bg-slate-100 cursor-pointer text-xs text-slate-600"
               title="Reset to Stage 1"
             >
               <RotateCcw className="w-4 h-4" />
@@ -148,8 +162,8 @@ export default function DispatchReplayPage() {
         </div>
 
         {/* 4 Stage Interactive Stepper */}
-        <div className="bg-white border-2 border-[#111315] p-3 sm:p-4 rounded-sm shadow-sm font-mono">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="bg-white border border-slate-200 p-3 sm:p-4 rounded-2xl shadow-xs font-sans">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {STAGES.map((s) => {
               const Icon = s.icon;
               const isActive = currentStep === s.step;
@@ -163,18 +177,18 @@ export default function DispatchReplayPage() {
                     setIsPlaying(false);
                     setCurrentStep(s.step);
                   }}
-                  className={`p-3 rounded border-2 text-left transition-all cursor-pointer ${
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#111315] text-[#FBBF24] border-[#111315] shadow-md scale-[1.02]'
+                      ? 'bg-slate-900 text-amber-400 border-slate-900 shadow-md scale-[1.02]'
                       : isCompleted
-                      ? 'bg-[#059669]/10 text-[#065F46] border-[#059669]'
-                      : 'bg-gray-50 text-[#48525B] border-gray-200 hover:border-black'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center justify-between mb-1.5">
                     <Icon className="w-4 h-4" />
-                    <span className="text-[10px] font-bold">
-                      {isCompleted ? '✓ DONE' : isActive ? '● ACTIVE' : 'PENDING'}
+                    <span className="text-[10px] font-bold uppercase tracking-wider">
+                      {isCompleted ? '✓ Done' : isActive ? '● Active' : 'Step ' + s.step}
                     </span>
                   </div>
                   <div className="font-bold text-xs truncate">{s.title}</div>
@@ -186,9 +200,9 @@ export default function DispatchReplayPage() {
         </div>
 
         {/* Stage Content Grid: Left Stage Details, Right Live Artifact Preview */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start font-sans">
           {/* Left Column (Cols 1-6): Stage Intelligence & Breakdown */}
-          <div className="lg:col-span-6 bg-white border-2 border-[#111315] p-5 rounded-sm shadow-sm space-y-4 font-mono">
+          <div className="lg:col-span-6 bg-white border border-slate-200 p-5 rounded-2xl shadow-xs space-y-4">
             <div className="border-b pb-3">
               <span className="text-[10px] uppercase tracking-widest text-[#059669] font-black">
                 {STAGES[currentStep - 1].badge}
@@ -272,12 +286,12 @@ export default function DispatchReplayPage() {
           </div>
 
           {/* Right Column (Cols 7-12): Dynamic Live Visual Artifact */}
-          <div className="lg:col-span-6 bg-white border-2 border-[#111315] p-5 rounded-sm shadow-sm space-y-3 font-mono">
-            <div className="flex justify-between items-center border-b pb-2">
-              <span className="font-black text-xs uppercase text-[#111315]">
+          <div className="lg:col-span-6 bg-white border border-slate-200 p-5 rounded-2xl shadow-xs space-y-3 font-sans">
+            <div className="flex justify-between items-center border-b border-slate-100 pb-2.5">
+              <span className="font-bold text-xs uppercase text-slate-900 tracking-wider">
                 Stage {currentStep} Artifact Output
               </span>
-              <span className="text-[10px] text-gray-500 font-bold">Rule 55 CGST</span>
+              <span className="text-[11px] text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-full">Rule 55 CGST</span>
             </div>
 
             {currentStep === 1 && (

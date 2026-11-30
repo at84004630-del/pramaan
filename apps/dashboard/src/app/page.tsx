@@ -97,6 +97,7 @@ export default function YardDashboardPage() {
   const [selectedChallan, setSelectedChallan] = useState<any | null>(null);
   const [sandboxNotification, setSandboxNotification] = useState<string | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
+  const [showSandbox, setShowSandbox] = useState<boolean>(false);
 
   useEffect(() => {
     fetchDashboardData();
@@ -323,84 +324,93 @@ export default function YardDashboardPage() {
           </div>
         </header>
 
-        {/* 2. Hackathon Demo Controls & Presentation Sandbox */}
-        <section className="bg-gradient-to-r from-emerald-500/5 via-slate-50 to-amber-500/5 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs font-sans text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5 mb-3">
-            <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-emerald-600" />
-              <span className="font-bold text-xs sm:text-sm uppercase text-slate-900 tracking-wide">
-                Hackathon Demo Controls & Presentation Sandbox
+        {/* 2. Scaler x Wispr Flow Evaluator Sandbox (Collapsible to eliminate clutter for real users) */}
+        <section className="border border-slate-200/90 rounded-2xl bg-white shadow-2xs overflow-hidden transition-all">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-50/80 text-xs font-sans text-slate-700">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="font-bold text-slate-900">
+                Lucknow Pilot Yard Active ({challans.length} Dispatches &bull; ₹1,24,800 Volume)
               </span>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold border border-emerald-300">
-                PRELOADED LUCKNOW PILOT ({challans.length} DISPATCHES)
+              <span className="text-[10px] text-slate-500 hidden sm:inline">
+                &bull; Zero-Key Demo Mode &bull; SHA-256 Ledger: ACTIVE
               </span>
             </div>
-            <div className="text-[11px] text-slate-500 font-sans">
-              Instant controls for judges to simulate events without typing
-            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowSandbox(!showSandbox)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-xl font-bold cursor-pointer transition-colors shadow-2xs text-xs"
+            >
+              <Sliders className="w-3.5 h-3.5 text-amber-500" />
+              <span>{showSandbox ? 'Hide Simulation Controls ▲' : 'Show Simulation Controls ▼'}</span>
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleWipeData}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold cursor-pointer border border-rose-300 transition-colors"
-                title="Wipe data to test clean state"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Wipe Data (Empty)</span>
-              </button>
+          {showSandbox && (
+            <div className="p-4 bg-gradient-to-r from-emerald-500/5 via-slate-50 to-amber-500/5 border-t border-slate-200 animate-slide-up space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs text-slate-600 font-sans">
+                  Quick simulation triggers for hackathon evaluators to test event lifecycle without manual typing:
+                </div>
+              </div>
 
-              <button
-                type="button"
-                onClick={handleRestorePilotData}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 rounded-xl font-bold cursor-pointer border border-slate-300 transition-colors shadow-xs"
-                title="Restore default 4 seeded dispatches"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Restore Pilot Preset</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleRestorePilotData}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 rounded-xl font-bold cursor-pointer border border-slate-300 transition-colors shadow-xs text-xs"
+                  title="Restore default 4 seeded dispatches"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Restore Pilot Preset</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleSimulateNewVoiceDispatch}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold cursor-pointer border border-amber-300 transition-colors"
-                title="Simulate a new truck dispatch spoken at the gate"
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-700" />
-                <span>Simulate Spoken Gate Dispatch</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={handleSimulateNewVoiceDispatch}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold cursor-pointer border border-amber-300 transition-colors text-xs"
+                  title="Simulate a new truck dispatch spoken at the gate"
+                >
+                  <Zap className="w-3.5 h-3.5 text-amber-700" />
+                  <span>Simulate Spoken Gate Dispatch</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleSimulateBuyerConfirm}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-xl font-bold cursor-pointer border border-emerald-300 transition-colors"
-                title="Simulate buyer confirming delivery on WhatsApp"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Simulate WhatsApp Tap</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={handleSimulateBuyerConfirm}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-xl font-bold cursor-pointer border border-emerald-300 transition-colors text-xs"
+                  title="Simulate buyer confirming delivery on WhatsApp"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>Simulate WhatsApp Tap</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleSimulateBuyerDispute}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-900 rounded-xl font-bold cursor-pointer border border-rose-300 transition-colors"
-                title="Simulate buyer reporting dispute"
-              >
-                <AlertTriangle className="w-3.5 h-3.5 text-rose-700" />
-                <span>Simulate Dispute</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={handleSimulateBuyerDispute}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-900 rounded-xl font-bold cursor-pointer border border-rose-300 transition-colors text-xs"
+                  title="Simulate buyer reporting dispute"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-700" />
+                  <span>Simulate Dispute</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleWipeData}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold cursor-pointer border border-rose-200 transition-colors text-xs ml-auto"
+                  title="Wipe data to test clean slate"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Wipe Data (Empty)</span>
+                </button>
+              </div>
             </div>
-
-            <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-              <Activity className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-              <span>SHA-256 Ledger: ACTIVE</span>
-            </div>
-          </div>
+          )}
 
           {sandboxNotification && (
-            <div className="mt-3 p-2.5 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl text-xs flex items-center gap-2 font-bold animate-slide-up">
+            <div className="p-2.5 bg-amber-50 border-t border-amber-300 text-amber-900 text-xs flex items-center gap-2 font-bold animate-slide-up">
               <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
               <span>{sandboxNotification}</span>
             </div>
