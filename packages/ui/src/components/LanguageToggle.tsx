@@ -17,19 +17,19 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
 }) => {
   return (
     <div
-      className={`inline-flex items-center bg-[#1F2428] p-0.5 rounded border border-[#48525B] select-none ${className}`}
+      className={`inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 select-none ${className}`}
     >
-      <div className="pl-1.5 pr-1 text-[#9CA3AF]">
+      <div className="pl-2 pr-1 text-slate-400">
         <Languages className="w-3.5 h-3.5" />
       </div>
 
       <button
         type="button"
         onClick={() => onChange('en')}
-        className={`px-2 py-1 text-xs font-mono font-bold rounded-sm transition-all cursor-pointer ${
+        className={`px-2.5 py-1 text-xs font-sans font-bold rounded-lg transition-all cursor-pointer ${
           language === 'en'
-            ? 'bg-[#FBBF24] text-[#111315] shadow-sm'
-            : 'text-[#9CA3AF] hover:text-white'
+            ? 'bg-white text-slate-950 shadow-2xs'
+            : 'text-slate-500 hover:text-slate-900'
         }`}
       >
         EN
@@ -38,10 +38,10 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
       <button
         type="button"
         onClick={() => onChange('hi')}
-        className={`px-2 py-1 text-xs font-sans font-bold rounded-sm transition-all cursor-pointer ${
+        className={`px-2.5 py-1 text-xs font-sans font-bold rounded-lg transition-all cursor-pointer ${
           language === 'hi'
-            ? 'bg-[#FBBF24] text-[#111315] shadow-sm'
-            : 'text-[#9CA3AF] hover:text-white'
+            ? 'bg-white text-slate-950 shadow-2xs'
+            : 'text-slate-500 hover:text-slate-900'
         }`}
       >
         हिन्दी

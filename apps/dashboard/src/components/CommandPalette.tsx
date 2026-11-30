@@ -1,4 +1,5 @@
-// apps/dashboard/src/components/CommandPalette.tsx
+'use client';
+
 import React, { useEffect, useState } from 'react';
 import { Command } from 'cmdk';
 import {
@@ -10,6 +11,8 @@ import {
   Languages,
   Truck,
   Building,
+  FileSpreadsheet,
+  Mic,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -44,11 +47,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono bg-white border border-[#111315]/20 hover:border-[#111315] rounded cursor-pointer shadow-sm text-[#48525B]"
+        className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-sans font-medium bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl cursor-pointer shadow-2xs text-slate-600 transition-colors"
       >
-        <Search className="w-3.5 h-3.5" />
-        <span>Search dispatches, actions...</span>
-        <kbd className="bg-gray-100 border px-1.5 py-0.5 rounded text-[10px] text-[#111315] font-bold">
+        <Search className="w-4 h-4 text-slate-400" />
+        <span className="hidden sm:inline">Search dispatches, actions...</span>
+        <span className="sm:hidden">Search...</span>
+        <kbd className="bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md text-[10px] text-slate-700 font-mono font-bold">
           ⌘K
         </kbd>
       </button>
@@ -57,33 +61,34 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         open={open}
         onOpenChange={setOpen}
         label="Global Command Palette"
-        className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center pt-24 p-4 font-mono"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-start justify-center pt-20 p-4 font-sans animate-fade-in"
       >
-        <div className="w-full max-w-lg bg-white border-2 border-[#111315] rounded-sm shadow-2xl overflow-hidden">
-          <div className="flex items-center border-b px-3 py-2 bg-[#F9FAFB]">
-            <Search className="w-4 h-4 text-[#48525B] mr-2" />
+        <div className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden">
+          <div className="flex items-center border-b border-slate-100 px-4 py-3 bg-slate-50/50">
+            <Search className="w-4 h-4 text-slate-400 mr-2.5" />
             <Command.Input
-              placeholder="Search challan #, plate, party, or action..."
-              className="w-full bg-transparent outline-none text-sm text-[#111315] placeholder-gray-400"
+              placeholder="Search challan #, vehicle plate, buyer, or action..."
+              className="w-full bg-transparent outline-none text-sm text-slate-900 placeholder:text-slate-400 font-sans"
             />
+            <kbd className="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-mono font-bold">ESC</kbd>
           </div>
 
-          <Command.List className="max-h-72 overflow-y-auto p-2 text-xs space-y-1">
-            <Command.Empty className="p-4 text-center text-[#48525B]">
+          <Command.List className="max-h-80 overflow-y-auto p-2 text-xs space-y-1">
+            <Command.Empty className="p-6 text-center text-slate-400 text-xs">
               No matching dispatches or actions found.
             </Command.Empty>
 
             {/* Quick Actions */}
-            <Command.Group heading="QUICK ACTIONS / त्वरित कार्य">
+            <Command.Group heading="QUICK ACTIONS / त्वरित कार्य" className="text-[10px] font-sans font-bold uppercase tracking-wider text-slate-400 px-2 py-1">
               <Command.Item
                 onSelect={() => {
                   setOpen(false);
-                  window.open('/api/export/tally', '_blank');
+                  router.push('/gate');
                 }}
-                className="flex items-center gap-2 p-2 rounded hover:bg-[#FBBF24]/30 cursor-pointer"
+                className="flex items-center gap-2 p-2 rounded-xl hover:bg-amber-500/10 hover:text-slate-950 cursor-pointer text-slate-700 transition-colors"
               >
-                <Download className="w-4 h-4 text-[#059669]" />
-                <span>Export Tally / GST Delivery Challan CSV</span>
+                <Mic className="w-4 h-4 text-amber-500" />
+                <span className="font-semibold">Open Gate Voice Terminal (गेट टर्मिनल)</span>
               </Command.Item>
 
               <Command.Item
@@ -91,10 +96,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   setOpen(false);
                   router.push('/buyer-simulator');
                 }}
-                className="flex items-center gap-2 p-2 rounded hover:bg-[#FBBF24]/30 cursor-pointer"
+                className="flex items-center gap-2 p-2 rounded-xl hover:bg-emerald-500/10 hover:text-slate-950 cursor-pointer text-slate-700 transition-colors"
               >
-                <Smartphone className="w-4 h-4 text-[#2563EB]" />
-                <span>Open Buyer WhatsApp Simulator</span>
+                <Smartphone className="w-4 h-4 text-emerald-600" />
+                <span className="font-semibold">Simulate WhatsApp Delivery (व्हाट्सएप पुष्टि)</span>
               </Command.Item>
 
               <Command.Item
@@ -102,21 +107,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   setOpen(false);
                   router.push('/replay');
                 }}
-                className="flex items-center gap-2 p-2 rounded hover:bg-[#FBBF24]/30 cursor-pointer"
+                className="flex items-center gap-2 p-2 rounded-xl hover:bg-blue-500/10 hover:text-slate-950 cursor-pointer text-slate-700 transition-colors"
               >
-                <Play className="w-4 h-4 text-[#D97706]" />
-                <span>Open Dispatch Replay Timeline (Demo)</span>
+                <Play className="w-4 h-4 text-blue-600" />
+                <span className="font-semibold">Open Dispatch Replay (डेमो रीप्ले)</span>
               </Command.Item>
 
               <Command.Item
                 onSelect={() => {
                   setOpen(false);
-                  router.push('/overrides');
+                  window.location.href = '/api/export/tally';
                 }}
-                className="flex items-center gap-2 p-2 rounded hover:bg-[#FBBF24]/30 cursor-pointer"
+                className="flex items-center gap-2 p-2 rounded-xl hover:bg-slate-100 hover:text-slate-950 cursor-pointer text-slate-700 transition-colors"
               >
-                <ShieldAlert className="w-4 h-4 text-[#DC2626]" />
-                <span>View Capacity Overrides Audit Report</span>
+                <FileSpreadsheet className="w-4 h-4 text-slate-600" />
+                <span className="font-semibold">Export Tally Delivery Challan CSV</span>
               </Command.Item>
 
               <Command.Item
@@ -124,38 +129,48 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   setOpen(false);
                   onToggleLang();
                 }}
-                className="flex items-center gap-2 p-2 rounded hover:bg-[#FBBF24]/30 cursor-pointer"
+                className="flex items-center gap-2 p-2 rounded-xl hover:bg-slate-100 hover:text-slate-950 cursor-pointer text-slate-700 transition-colors"
               >
-                <Languages className="w-4 h-4 text-[#4B5563]" />
-                <span>Toggle Language (EN / हिन्दी)</span>
+                <Languages className="w-4 h-4 text-slate-600" />
+                <span className="font-semibold">Toggle Hindi / English (भाषा बदलें)</span>
               </Command.Item>
             </Command.Group>
 
-            {/* Challans */}
-            <Command.Group heading="RECENT DISPATCHES / हालिया डिस्पैच">
-              {challans.map((c) => (
-                <Command.Item
-                  key={c.id}
-                  value={`${c.challan_no} ${c.vehicle_plate} ${c.party_name}`}
-                  onSelect={() => {
-                    setOpen(false);
-                    onSelectChallan(c);
-                  }}
-                  className="flex items-center justify-between p-2 rounded hover:bg-gray-100 cursor-pointer"
-                >
-                  <div className="flex items-center gap-2">
-                    <Truck className="w-3.5 h-3.5 text-[#48525B]" />
-                    <span className="font-bold text-[#111315]">#{c.challan_no}</span>
-                    <span className="text-[#48525B] font-sans truncate max-w-[150px]">
-                      {c.party_name}
-                    </span>
-                  </div>
-                  <div className="font-mono text-[11px] font-bold">
-                    <span>{c.vehicle_plate}</span> • <span>{c.status}</span>
-                  </div>
-                </Command.Item>
-              ))}
-            </Command.Group>
+            {/* Dispatches List */}
+            {challans.length > 0 && (
+              <Command.Group heading="LIVE YARD DISPATCHES" className="text-[10px] font-sans font-bold uppercase tracking-wider text-slate-400 px-2 py-1 mt-2">
+                {challans.map((c) => (
+                  <Command.Item
+                    key={c.id || c.challan_no}
+                    onSelect={() => {
+                      setOpen(false);
+                      onSelectChallan(c);
+                    }}
+                    className="flex items-center justify-between p-2 rounded-xl hover:bg-amber-50 cursor-pointer text-slate-800 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Truck className="w-4 h-4 text-slate-400" />
+                      <div>
+                        <div className="font-mono font-bold text-slate-950">
+                          #{c.challan_no} • {c.vehicle_plate}
+                        </div>
+                        <div className="text-[11px] text-slate-500 font-sans">
+                          {c.party_name} ({c.lines?.[0]?.material_code || 'M25'} • {c.lines?.[0]?.qty || 6} cum)
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-mono font-bold text-xs text-slate-900">
+                        ₹{((c.total_paise || 3120000) / 100).toLocaleString('en-IN')}
+                      </div>
+                      <span className="text-[10px] font-sans font-bold uppercase text-slate-500">
+                        {c.status}
+                      </span>
+                    </div>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
           </Command.List>
         </div>
       </Command.Dialog>
