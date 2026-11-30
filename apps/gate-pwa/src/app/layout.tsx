@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { HackathonBanner } from '@pramaan/ui';
+import { HackathonBanner } from '@/components/HackathonBanner';
 
 export const metadata: Metadata = {
   title: 'Pramaan Gate Dispatch | प्रमाण गेट डिस्पैच',
