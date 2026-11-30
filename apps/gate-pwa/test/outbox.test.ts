@@ -73,8 +73,9 @@ describe('Milestone 3 Gate: Offline Outbox Queue & Zero-Duplicate Idempotency', 
     const remainingPending = await getPendingOutboxItems();
     expect(remainingPending.length).toBe(0);
 
-    // 4. Verify exactly 10 challans exist in database
-    expect(db.challans.size).toBe(10);
+    // 4. Verify exactly 10 new challans were added to database
+    const totalExpected = 4 + 10; // 4 initial seeded pilot challans + 10 flushed offline challans
+    expect(db.challans.size).toBe(totalExpected);
 
     // 5. Test IDEMPOTENCY: simulate network replay / duplicate retry of all 10 submissions
     for (const reqId of queuedClientRequestIds) {
@@ -90,7 +91,7 @@ describe('Milestone 3 Gate: Offline Outbox Queue & Zero-Duplicate Idempotency', 
       expect(replayChallan.client_request_id).toBe(reqId);
     }
 
-    // Confirm that the database STILL has exactly 10 challans (ZERO duplicates created!)
-    expect(db.challans.size).toBe(10);
+    // Confirm that the database STILL has exactly the same count (ZERO duplicates created!)
+    expect(db.challans.size).toBe(totalExpected);
   });
 });

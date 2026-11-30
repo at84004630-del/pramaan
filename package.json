@@ -6,7 +6,7 @@
   "scripts": {
     "dev:gate": "pnpm --filter gate-pwa dev",
     "dev:dashboard": "pnpm --filter dashboard dev",
-    "build": "pnpm --filter @pramaan/pipeline build && pnpm --filter @pramaan/ui build && pnpm --filter @pramaan/db build && pnpm -r --filter apps/* build",
+    "build": "pnpm --filter @pramaan/db build && pnpm --filter @pramaan/pipeline build && pnpm --filter @pramaan/ui build && pnpm --filter gate-pwa build && pnpm --filter dashboard build",
     "test": "vitest run",
     "test:pipeline": "pnpm --filter @pramaan/pipeline test",
     "test:db": "pnpm --filter @pramaan/db test",
