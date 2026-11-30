@@ -1,0 +1,117 @@
+{
+  "timestamp": "2026-11-30T16:14:20.797Z",
+  "metrics": {
+    "totalScenarios": 4,
+    "plateAccuracy": 100,
+    "partyAccuracy": 100,
+    "quantityAccuracy": 100,
+    "materialAccuracy": 100
+  },
+  "targetMet": true,
+  "results": [
+    {
+      "scenarioId": "scenario_a",
+      "name": "Scenario (a): Self-correction M20->M25, Vibhuti Khand, Ramesh 500 bhatta",
+      "pass": true,
+      "extracted": {
+        "plate": "UP32 KT 4412",
+        "party": "Verma Constructions",
+        "material": "M25",
+        "quantity": 6,
+        "unit": "cum",
+        "site": "Vibhuti Khand",
+        "driver": "Ramesh Kumar",
+        "bhattaPaise": 50000,
+        "needsOverride": false
+      },
+      "groundTruth": {
+        "plate": "UP32 KT 4412",
+        "party": "Verma Constructions",
+        "material": "M25",
+        "quantity": 6,
+        "unit": "cum",
+        "site": "Vibhuti Khand",
+        "driver": "Ramesh Kumar",
+        "advanceBhattaPaise": 50000,
+        "needsOverride": false
+      },
+      "provenanceAvailable": true
+    },
+    {
+      "scenarioId": "scenario_b",
+      "name": "Scenario (b): Ambient noise tag, Balaji Shaheed Path, M30 saade paanch (5.5) cum, Suresh 400 bhatta",
+      "pass": true,
+      "extracted": {
+        "plate": "UP32 MN 8810",
+        "party": "Shree Balaji Infra",
+        "material": "M30",
+        "quantity": 5.5,
+        "unit": "cum",
+        "site": "Shaheed Path",
+        "driver": "Suresh Yadav",
+        "bhattaPaise": 40000,
+        "needsOverride": false
+      },
+      "groundTruth": {
+        "plate": "UP32 MN 8810",
+        "party": "Shree Balaji Infra",
+        "material": "M30",
+        "quantity": 5.5,
+        "unit": "cum",
+        "site": "Shaheed Path",
+        "driver": "Suresh Yadav",
+        "advanceBhattaPaise": 40000,
+        "needsOverride": false
+      },
+      "provenanceAvailable": true
+    },
+    {
+      "scenarioId": "scenario_c",
+      "name": "Scenario (c): Tipper steel 10 ton Apex Builders (missing site disambiguation / single site auto-resolution)",
+      "pass": true,
+      "extracted": {
+        "plate": "UP78 BR 2109",
+        "party": "Apex Builders",
+        "material": "12MM_TMT",
+        "quantity": 10,
+        "unit": "ton",
+        "site": "Hazratganj",
+        "needsOverride": false
+      },
+      "groundTruth": {
+        "plate": "UP78 BR 2109",
+        "party": "Apex Builders",
+        "material": "12MM_TMT",
+        "quantity": 10,
+        "unit": "ton",
+        "site": "Hazratganj",
+        "needsOverride": false
+      },
+      "provenanceAvailable": true
+    },
+    {
+      "scenarioId": "scenario_d",
+      "name": "Scenario (d): Capacity override flow (8 cum M25 in 6 cum transit mixer)",
+      "pass": true,
+      "extracted": {
+        "plate": "UP32 KT 4412",
+        "party": "Verma Constructions",
+        "material": "M25",
+        "quantity": 8,
+        "unit": "cum",
+        "site": "Vibhuti Khand",
+        "needsOverride": true
+      },
+      "groundTruth": {
+        "plate": "UP32 KT 4412",
+        "party": "Verma Constructions",
+        "material": "M25",
+        "quantity": 8,
+        "unit": "cum",
+        "site": "Vibhuti Khand",
+        "needsOverride": true
+      },
+      "provenanceAvailable": true
+    }
+  ]
+}

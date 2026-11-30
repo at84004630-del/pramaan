@@ -1,0 +1,17 @@
+{
+  "name": "@pramaan/evals",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "eval": "tsx runner.ts"
+  },
+  "dependencies": {
+    "@pramaan/db": "workspace:*",
+    "@pramaan/pipeline": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}
