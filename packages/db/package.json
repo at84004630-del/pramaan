@@ -1,0 +1,20 @@
+{
+  "name": "@pramaan/db",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "pg-mem": "^3.0.4",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
