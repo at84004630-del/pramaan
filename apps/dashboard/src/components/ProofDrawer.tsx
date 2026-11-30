@@ -230,7 +230,7 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
         {/* Footer Link to Public Proof */}
         <div className="p-3 border-t bg-gray-50 flex justify-between items-center text-xs font-mono">
           <a
-            href={`http://localhost:3000/v/${challan.challan_no}`}
+            href={`/v/${challan.challan_no}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-[#2563EB] font-bold hover:underline"

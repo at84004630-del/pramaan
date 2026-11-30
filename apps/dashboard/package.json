@@ -14,6 +14,7 @@
     "@pramaan/ui": "workspace:*",
     "clsx": "^2.1.1",
     "cmdk": "^1.0.4",
+    "idb": "^8.0.4",
     "lucide-react": "^1.16.0",
     "next": "^15.2.0",
     "react": "^19.0.0",

@@ -1,19 +1,33 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 export interface HackathonBannerProps {
   currentApp?: 'gate' | 'dashboard' | 'replay' | 'buyer-simulator' | 'proof';
 }
 
-export function HackathonBanner({ currentApp = 'dashboard' }: HackathonBannerProps) {
+export function HackathonBanner({ currentApp }: HackathonBannerProps) {
   const [collapsed, setCollapsed] = useState(false);
-  const gateBase = process.env.NEXT_PUBLIC_GATE_URL || 'http://localhost:3000';
+  const pathname = usePathname() || '/';
+
+  // Automatically detect active page based on pathname if not explicitly passed
+  const activeTab = currentApp || (
+    pathname.startsWith('/gate')
+      ? 'gate'
+      : pathname.startsWith('/replay')
+      ? 'replay'
+      : pathname.startsWith('/buyer-simulator')
+      ? 'buyer-simulator'
+      : pathname.startsWith('/v/')
+      ? 'proof'
+      : 'dashboard'
+  );
 
   return (
     <aside
       aria-label="Hackathon Evaluator Quick Navigation"
-      className="w-full bg-[#111315] text-white border-b-2 border-[#FBBF24] text-xs font-mono select-none"
+      className="w-full bg-[#111315] text-white border-b-2 border-[#FBBF24] text-xs font-mono select-none sticky top-0 z-50 shadow-md"
     >
       <div className="max-w-7xl mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
         {/* Left: Hackathon Branding & Badges */}
@@ -34,9 +48,9 @@ export function HackathonBanner({ currentApp = 'dashboard' }: HackathonBannerPro
           {!collapsed && (
             <div className="flex items-center gap-1 flex-wrap text-[11px]">
               <a
-                href={gateBase}
+                href="/gate"
                 className={`px-2 py-0.5 rounded transition-colors ${
-                  currentApp === 'gate'
+                  activeTab === 'gate'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
                     : 'text-[#D1D5DB] hover:text-white hover:bg-[#1F2428]'
                 }`}
@@ -48,7 +62,7 @@ export function HackathonBanner({ currentApp = 'dashboard' }: HackathonBannerPro
               <a
                 href="/"
                 className={`px-2 py-0.5 rounded transition-colors ${
-                  currentApp === 'dashboard'
+                  activeTab === 'dashboard'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
                     : 'text-[#D1D5DB] hover:text-white hover:bg-[#1F2428]'
                 }`}
@@ -60,7 +74,7 @@ export function HackathonBanner({ currentApp = 'dashboard' }: HackathonBannerPro
               <a
                 href="/replay"
                 className={`px-2 py-0.5 rounded transition-colors ${
-                  currentApp === 'replay'
+                  activeTab === 'replay'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
                     : 'text-[#D1D5DB] hover:text-white hover:bg-[#1F2428]'
                 }`}
@@ -72,7 +86,7 @@ export function HackathonBanner({ currentApp = 'dashboard' }: HackathonBannerPro
               <a
                 href="/buyer-simulator"
                 className={`px-2 py-0.5 rounded transition-colors ${
-                  currentApp === 'buyer-simulator'
+                  activeTab === 'buyer-simulator'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
                     : 'text-[#D1D5DB] hover:text-white hover:bg-[#1F2428]'
                 }`}
@@ -82,9 +96,9 @@ export function HackathonBanner({ currentApp = 'dashboard' }: HackathonBannerPro
               </a>
 
               <a
-                href={`${gateBase}/v/CH-2026-0001`}
+                href="/v/CH-2026-0001"
                 className={`px-2 py-0.5 rounded transition-colors ${
-                  currentApp === 'proof'
+                  activeTab === 'proof'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
                     : 'text-[#D1D5DB] hover:text-white hover:bg-[#1F2428]'
                 }`}
@@ -98,9 +112,9 @@ export function HackathonBanner({ currentApp = 'dashboard' }: HackathonBannerPro
                 target="_blank"
                 rel="noreferrer"
                 className="px-2 py-0.5 text-[#FBBF24] hover:underline"
-                title="Printable A4 Hindi Gate Quick Guide"
+                title="Architecture & Demo Poster"
               >
-                📑 Poster
+                📄 Poster ↗
               </a>
             </div>
           )}
@@ -108,10 +122,10 @@ export function HackathonBanner({ currentApp = 'dashboard' }: HackathonBannerPro
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
-            className="text-[10px] text-gray-400 hover:text-white px-1 py-0.5 rounded bg-gray-800 cursor-pointer"
-            title={collapsed ? 'Expand Evaluator Nav' : 'Collapse Evaluator Nav'}
+            className="text-[#9CA3AF] hover:text-white text-[10px] px-1 py-0.5 rounded hover:bg-[#1F2428] cursor-pointer"
+            title={collapsed ? 'Expand Quick Jump Nav' : 'Collapse Quick Jump Nav'}
           >
-            {collapsed ? '⚡ Evaluator Links' : '✕'}
+            {collapsed ? '▼' : '▲'}
           </button>
         </div>
       </div>

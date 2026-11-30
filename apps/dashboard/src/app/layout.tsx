@@ -3,8 +3,8 @@ import './globals.css';
 import { HackathonBanner } from '@/components/HackathonBanner';
 
 export const metadata: Metadata = {
-  title: 'Pramaan Yard Dashboard | प्रमाण यार्ड डैशबोर्ड',
-  description: 'Owner & Accountant Money-at-Risk & Proof-of-Delivery Dashboard',
+  title: 'Pramaan (प्रमाण) | Voice-to-Challan Yard System',
+  description: 'Yard-grade voice-to-challan and proof-of-delivery product for Indian building-material yards',
 };
 
 export const viewport: Viewport = {
@@ -29,7 +29,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased min-h-screen bg-[#F8F9FA] text-[#111315]">
-        <HackathonBanner currentApp="dashboard" />
+        <HackathonBanner />
         {children}
       </body>
     </html>
