@@ -302,9 +302,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 font-sans animate-fade-in">
-      <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col transition-colors">
         {/* 1. Header (Clean & Focused) */}
-        <div className="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between">
+        <div className="p-4 sm:p-5 bg-slate-900 dark:bg-slate-950 text-white flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold shadow-md">
               <FileSpreadsheet className="w-5 h-5 text-slate-950" />
@@ -313,7 +313,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               <h2 className="text-base sm:text-lg font-sans font-bold text-white tracking-tight">
                 Export Challan Report (एक्सेल चालान रिपोर्ट)
               </h2>
-              <p className="text-xs text-slate-300 font-sans mt-0.5">
+              <p className="text-xs text-slate-300 dark:text-slate-400 font-sans mt-0.5">
                 Formatted for Microsoft Excel & Tally ERP &bull; Rule 55 CGST Compliant
               </p>
             </div>
@@ -329,10 +329,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         {/* 2. Essential Options (Only What Matters!) */}
-        <div className="p-5 space-y-4 bg-slate-50/50">
+        <div className="p-5 space-y-4 bg-slate-50/50 dark:bg-slate-950/40">
           {/* Language Selection */}
           <div className="space-y-1.5">
-            <label className="text-xs font-sans font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+            <label className="text-xs font-sans font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide flex items-center gap-1.5">
               <Languages className="w-3.5 h-3.5 text-amber-500" />
               <span>Report Language / भाषा</span>
             </label>
@@ -348,8 +348,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   onClick={() => setSelectedLang(item.id as ExportLanguage)}
                   className={`py-2 px-2.5 rounded-xl text-xs font-sans font-bold transition-all cursor-pointer text-center border ${
                     selectedLang === item.id
-                      ? 'bg-slate-900 text-amber-400 border-slate-900 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                      ? 'bg-slate-900 dark:bg-amber-400 text-amber-400 dark:text-slate-950 border-slate-900 dark:border-amber-400 shadow-xs'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                   }`}
                 >
                   <div>{item.label}</div>
@@ -361,8 +361,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
           {/* Format Selection */}
           <div className="space-y-1.5">
-            <label className="text-xs font-sans font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+            <label className="text-xs font-sans font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide flex items-center gap-1.5">
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Format / प्रारूप</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -371,8 +371,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 onClick={() => setSelectedFormat('excel')}
                 className={`py-2.5 px-3 rounded-xl text-xs font-sans font-bold transition-all cursor-pointer text-center border ${
                   selectedFormat === 'excel'
-                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                    ? 'bg-emerald-600 dark:bg-emerald-500 text-white border-emerald-700 dark:border-emerald-600 shadow-xs'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                 }`}
               >
                 <div>Formatted Excel (.xls)</div>
@@ -384,8 +384,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 onClick={() => setSelectedFormat('csv')}
                 className={`py-2.5 px-3 rounded-xl text-xs font-sans font-bold transition-all cursor-pointer text-center border ${
                   selectedFormat === 'csv'
-                    ? 'bg-slate-900 text-amber-400 border-slate-900 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                    ? 'bg-slate-900 dark:bg-amber-400 text-amber-400 dark:text-slate-950 border-slate-900 dark:border-amber-400 shadow-xs'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                 }`}
               >
                 <div>Tally ERP CSV (.csv)</div>
@@ -395,18 +395,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           </div>
 
           {/* Summary Preview Box */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between text-xs font-sans">
+          <div className="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 flex items-center justify-between text-xs font-sans">
             <div>
-              <div className="font-bold text-slate-900">
+              <div className="font-bold text-slate-900 dark:text-white">
                 {filteredData.length} Dispatches Included ({totalVolume.toFixed(1)} cum)
               </div>
-              <div className="text-slate-500 text-[11px] mt-0.5">
-                Headings: <strong className="text-slate-700">{headers.date} &bull; {headers.challanNo} &bull; {headers.party} &bull; {headers.amount}</strong>
+              <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">
+                Headings: <strong className="text-slate-700 dark:text-slate-300">{headers.date} &bull; {headers.challanNo} &bull; {headers.party} &bull; {headers.amount}</strong>
               </div>
             </div>
             <div className="text-right">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Dispatched Value</span>
-              <span className="font-extrabold text-base text-emerald-700">{formatRupees(totalPaise)}</span>
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-bold block">Total Dispatched Value</span>
+              <span className="font-extrabold text-base text-emerald-700 dark:text-emerald-400">{formatRupees(totalPaise)}</span>
             </div>
           </div>
 
@@ -415,7 +415,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             <button
               type="button"
               onClick={() => setShowAdvanced(!showAdvanced)}
-              className="text-xs text-slate-500 hover:text-slate-900 font-semibold flex items-center gap-1 cursor-pointer"
+              className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold flex items-center gap-1 cursor-pointer"
             >
               <Sliders className="w-3 h-3 text-slate-400" />
               <span>{showAdvanced ? 'Hide Filter & Advanced Options' : 'More Filters & Column Options'}</span>
@@ -423,13 +423,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </button>
 
             {showAdvanced && (
-              <div className="mt-2.5 p-3 bg-white border border-slate-200 rounded-xl space-y-2 text-xs font-sans animate-slide-up">
+              <div className="mt-2.5 p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2 text-xs font-sans animate-slide-up">
                 <div>
-                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Filter Dispatches:</label>
+                  <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Filter Dispatches:</label>
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="w-full border border-slate-200 rounded-lg p-1.5 text-xs text-slate-800"
+                    className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg p-1.5 text-xs text-slate-800 dark:text-slate-200"
                   >
                     <option value="ALL">All Dispatches ({challans.length})</option>
                     <option value="CONFIRMED">Verified / Billable Only</option>
@@ -438,8 +438,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   </select>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-3">
-                  <label className="flex items-center gap-1.5 text-slate-700 cursor-pointer">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-700 flex flex-wrap gap-3">
+                  <label className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={includeBhatta}
@@ -448,7 +448,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     />
                     <span>Driver Advance Bhatta</span>
                   </label>
-                  <label className="flex items-center gap-1.5 text-slate-700 cursor-pointer">
+                  <label className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={includeHash}
@@ -464,22 +464,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         {/* 3. Action Footer */}
-        <div className="p-4 sm:p-5 bg-white border-t border-slate-200 flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleCopyToClipboard}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-sans font-bold text-slate-600 hover:text-slate-900 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-sans font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
           >
-            {copiedNotice ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+            {copiedNotice ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />}
             <span>{copiedNotice ? 'Copied!' : 'Copy Table'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-slate-900 hover:bg-black text-amber-400 rounded-xl text-xs font-sans font-extrabold cursor-pointer transition-all shadow-md hover:scale-[1.02]"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-slate-900 dark:bg-amber-400 hover:bg-black dark:hover:bg-amber-300 text-amber-400 dark:text-slate-950 rounded-xl text-xs font-sans font-extrabold cursor-pointer transition-all shadow-md hover:scale-[1.02]"
           >
-            <Download className="w-4 h-4 text-amber-400" />
+            <Download className="w-4 h-4 text-amber-400 dark:text-slate-950" />
             <span>
               Download {selectedFormat === 'excel' ? 'Formatted Excel (.xls)' : 'Tally CSV (.csv)'}
             </span>

@@ -316,21 +316,21 @@ export function QuickVoiceModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-xs animate-fade-in">
-      <div className="bg-white border-2 border-amber-400 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 border-2 border-amber-400 dark:border-amber-500/80 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto transition-colors">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-500/40 flex items-center justify-center text-amber-700 text-lg font-black">
+            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 dark:bg-amber-400/10 border border-amber-500/40 dark:border-amber-400/30 flex items-center justify-center text-amber-700 dark:text-amber-400 text-lg font-black">
               🎙️
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-950 tracking-tight flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-slate-950 dark:text-white tracking-tight flex items-center gap-2">
                 <span>Spoken Gate Dispatch</span>
-                <span className="text-[11px] font-mono bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[11px] font-mono bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold border border-amber-300 dark:border-amber-700">
                   आवाज़ से चालान
                 </span>
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 Speak vehicle plate, buyer, grade & quantity. Dynamic real-time entity extraction.
               </p>
             </div>
@@ -338,14 +338,14 @@ export function QuickVoiceModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Center Microphone & Sound Wave */}
-        <div className="bg-gradient-to-b from-slate-900 to-slate-950 rounded-2xl p-6 text-white text-center space-y-4 shadow-inner">
+        <div className="bg-gradient-to-b from-slate-900 to-slate-950 rounded-2xl p-6 text-white text-center space-y-4 shadow-inner border border-slate-800">
           <div className="relative inline-block">
             {isRecording && (
               <span className="absolute -inset-3 rounded-full bg-rose-500/30 animate-ping" />
@@ -388,7 +388,7 @@ export function QuickVoiceModal({
         {/* Live Spoken Transcript Box */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-mono font-bold text-slate-700 flex items-center gap-1.5">
+            <span className="font-mono font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
               Live Spoken Transcript (ऑडियो प्रतिलेख):
             </span>
@@ -399,7 +399,7 @@ export function QuickVoiceModal({
                   setTranscript('');
                   setDraft(null);
                 }}
-                className="text-[11px] text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer"
               >
                 Clear
               </button>
@@ -410,25 +410,25 @@ export function QuickVoiceModal({
             value={transcript}
             onChange={(e) => handleDirectTextChange(e.target.value)}
             placeholder="Live words will appear here as you speak, e.g. 'UP32 MN 8810 Shree Balaji 5.5 cum M30 400 bhatta'..."
-            className="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-sans focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white text-slate-900 resize-none font-medium"
+            className="w-full p-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-sans focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-slate-100 resize-none font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
           />
         </div>
 
         {/* Real-time Extracted Parchi Preview */}
-        <div className="bg-amber-500/10 border border-amber-300/80 rounded-2xl p-4 space-y-3">
+        <div className="bg-amber-500/10 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-700/60 rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span className="text-[11px] font-mono font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               Real-Time Extracted Parchi (पर्ची पूर्वावलोकन)
             </span>
-            <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded font-bold text-slate-600 border border-amber-200">
+            <span className="text-[10px] font-mono bg-white dark:bg-slate-800 px-2 py-0.5 rounded font-bold text-slate-600 dark:text-slate-300 border border-amber-200 dark:border-amber-700/60">
               Rule 55 CGST
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
-            <div className="bg-white p-2.5 rounded-xl border border-amber-200/80 space-y-1">
-              <span className="text-[10px] text-slate-400 block uppercase">Vehicle Plate</span>
+            <div className="bg-white dark:bg-slate-800/90 p-2.5 rounded-xl border border-amber-200/80 dark:border-amber-700/60 space-y-1">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 block uppercase">Vehicle Plate</span>
               <PlateBadge
                 plate={
                   draft?.resolved?.vehicle?.plate ||
@@ -439,29 +439,29 @@ export function QuickVoiceModal({
               />
             </div>
 
-            <div className="bg-white p-2.5 rounded-xl border border-amber-200/80 space-y-0.5">
-              <span className="text-[10px] text-slate-400 block uppercase">Buyer Party</span>
-              <span className="font-bold text-slate-900 truncate block">
+            <div className="bg-white dark:bg-slate-800/90 p-2.5 rounded-xl border border-amber-200/80 dark:border-amber-700/60 space-y-0.5">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 block uppercase">Buyer Party</span>
+              <span className="font-bold text-slate-900 dark:text-slate-100 truncate block">
                 {draft?.resolved?.party?.name ||
                   draft?.raw?.rawParty ||
                   (isRecording ? 'Detecting...' : '—')}
               </span>
             </div>
 
-            <div className="bg-white p-2.5 rounded-xl border border-amber-200/80 space-y-0.5">
-              <span className="text-[10px] text-slate-400 block uppercase">Material & Qty</span>
-              <span className="font-bold text-slate-900 block">
+            <div className="bg-white dark:bg-slate-800/90 p-2.5 rounded-xl border border-amber-200/80 dark:border-amber-700/60 space-y-0.5">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 block uppercase">Material & Qty</span>
+              <span className="font-bold text-slate-900 dark:text-slate-100 block">
                 {draft?.resolved?.quantity || draft?.raw?.rawQuantity || '—'}{' '}
                 {draft?.resolved?.unit || draft?.raw?.rawUnit || 'cum'}{' '}
-                <span className="text-amber-800">
+                <span className="text-amber-800 dark:text-amber-400">
                   ({draft?.resolved?.material?.code || draft?.raw?.rawMaterial || '—'})
                 </span>
               </span>
             </div>
 
-            <div className="bg-white p-2.5 rounded-xl border border-amber-200/80 space-y-0.5">
-              <span className="text-[10px] text-slate-400 block uppercase">Total Billable</span>
-              <span className="font-black text-emerald-700 text-sm block">
+            <div className="bg-white dark:bg-slate-800/90 p-2.5 rounded-xl border border-amber-200/80 dark:border-amber-700/60 space-y-0.5">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 block uppercase">Total Billable</span>
+              <span className="font-black text-emerald-700 dark:text-emerald-400 text-sm block">
                 ₹{(((draft?.resolved?.totalPaise || 0)) / 100).toLocaleString('en-IN') || '0'}
               </span>
             </div>
@@ -470,7 +470,7 @@ export function QuickVoiceModal({
 
         {/* Quick Voice Chips (One-tap spoken simulations) */}
         <div className="space-y-1.5">
-          <span className="text-[11px] font-mono font-bold text-slate-500 uppercase block">
+          <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase block">
             Or tap a pre-tested spoken scenario:
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -479,7 +479,7 @@ export function QuickVoiceModal({
                 key={idx}
                 type="button"
                 onClick={() => handleApplyChip(chip.phrase)}
-                className="px-2.5 py-1 bg-slate-100 hover:bg-amber-100 hover:border-amber-400 border border-slate-200 rounded-lg text-[11px] font-mono font-semibold text-slate-700 cursor-pointer transition-colors"
+                className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:border-amber-400 dark:hover:border-amber-600 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
               >
                 {chip.label}
               </button>
@@ -492,7 +492,7 @@ export function QuickVoiceModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-bold rounded-xl transition-colors cursor-pointer text-center"
+            className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold rounded-xl transition-colors cursor-pointer text-center"
           >
             Cancel (रद्द करें)
           </button>
@@ -504,7 +504,7 @@ export function QuickVoiceModal({
             className={`flex-2 py-3 rounded-xl font-mono text-xs font-black flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer ${
               transcript.trim() && !isSubmitting
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
-                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'
             }`}
           >
             {isSubmitting ? (

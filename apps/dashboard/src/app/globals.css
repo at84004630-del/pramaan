@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   :root {
     --ink-black: #0F172A;
@@ -10,13 +12,23 @@
     --brick-red: #DC2626;
   }
 
+  .dark {
+    --ink-black: #F8FAFC;
+    --concrete-bg: #0B0F17;
+    --safety-amber: #FBBF24;
+    --safety-yellow: #FCD34D;
+    --diesel-green: #10B981;
+    --brick-red: #EF4444;
+  }
+
   body {
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: var(--concrete-bg);
+    color: var(--ink-black);
     font-family: 'Inter', 'Mukta', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   code, kbd, samp, pre {

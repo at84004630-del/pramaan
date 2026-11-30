@@ -54,16 +54,16 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
   };
 
   return (
-    <div className={`fixed inset-0 bg-black/50 z-50 flex justify-end font-sans ${className}`}>
-      <div className="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden">
+    <div className={`fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex justify-end font-sans ${className}`}>
+      <div className="w-full max-w-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 h-full shadow-2xl flex flex-col justify-between overflow-hidden transition-colors">
         {/* Header */}
-        <div className="p-4 border-b-2 border-[#111315] bg-[#FDFBF7] flex items-center justify-between">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-[#FDFBF7] dark:bg-slate-950 flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
               <StatusStamp status={challan.status} size="sm" />
               <PlateBadge plate={challan.vehicle_plate} size="sm" />
             </div>
-            <h2 className="text-xl font-mono font-black mt-1">
+            <h2 className="text-xl font-mono font-black mt-1 text-slate-900 dark:text-white">
               Proof Trail #{challan.challan_no}
             </h2>
           </div>
@@ -71,7 +71,7 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-gray-200 rounded cursor-pointer"
+            className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded cursor-pointer text-slate-500 dark:text-slate-400"
           >
             <X className="w-5 h-5" />
           </button>
@@ -83,8 +83,8 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
           <div
             className={`p-3 rounded border font-mono text-xs ${
               verification.valid
-                ? 'bg-[#059669]/10 border-[#059669] text-[#065F46]'
-                : 'bg-[#DC2626]/10 border-[#DC2626] text-[#991B1B]'
+                ? 'bg-[#059669]/10 border-[#059669] text-[#065F46] dark:text-emerald-300'
+                : 'bg-[#DC2626]/10 border-[#DC2626] text-[#991B1B] dark:text-rose-300'
             }`}
           >
             <div className="flex items-center gap-2 font-bold">
@@ -102,7 +102,7 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
           </div>
 
           {/* SIGNATURE FEATURE: Audio-to-Field Provenance */}
-          <div className="bg-[#111315] text-white p-3.5 rounded border border-[#1F2428] space-y-2">
+          <div className="bg-[#111315] dark:bg-black text-white p-3.5 rounded-xl border border-[#1F2428] dark:border-slate-800 space-y-2">
             <div className="flex justify-between items-center text-xs font-mono">
               <span className="text-[#FBBF24] font-bold flex items-center gap-1.5">
                 <Volume2 className="w-4 h-4" /> AUDIO-TO-FIELD PROVENANCE
@@ -175,20 +175,20 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
 
           {/* Driver Unloading Photo with GPS if available */}
           {photoEvent && (
-            <div className="bg-white border rounded p-3 space-y-2 text-xs">
-              <div className="font-mono font-bold uppercase text-[#48525B] flex justify-between">
+            <div className="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl p-3 space-y-2 text-xs">
+              <div className="font-mono font-bold uppercase text-[#48525B] dark:text-slate-400 flex justify-between">
                 <span>Driver Proof of Delivery</span>
-                <span className="text-[#059669]">GPS GEOFENCE VERIFIED</span>
+                <span className="text-[#059669] dark:text-emerald-400">GPS GEOFENCE VERIFIED</span>
               </div>
               {photoEvent.media_url && (
                 <img
                   src={photoEvent.media_url}
                   alt="Site unload"
-                  className="w-full h-44 object-cover rounded border"
+                  className="w-full h-44 object-cover rounded border border-slate-200 dark:border-slate-700"
                 />
               )}
               {photoEvent.geo && (
-                <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#4338CA]">
+                <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#4338CA] dark:text-indigo-400">
                   <MapPin className="w-3.5 h-3.5" />
                   <span>
                     Lat {photoEvent.geo.lat}°N, Lng {photoEvent.geo.lng}°E (Accuracy ±
@@ -200,25 +200,25 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
           )}
 
           {/* Append-Only Event Trail */}
-          <div className="bg-white border rounded p-3 space-y-3 font-mono text-xs">
-            <div className="font-bold text-[#111315] uppercase tracking-wider flex items-center gap-1.5 border-b pb-2">
-              <Radio className="w-4 h-4 text-[#D97706]" />
+          <div className="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl p-3 space-y-3 font-mono text-xs">
+            <div className="font-bold text-[#111315] dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-700 pb-2">
+              <Radio className="w-4 h-4 text-[#D97706] dark:text-amber-400" />
               <span>Full Event Ledger ({events.length} Nodes)</span>
             </div>
 
             <div className="space-y-3">
               {events.map((evt, i) => (
-                <div key={evt.id || i} className="border-l-2 border-[#111315] pl-3 py-1 space-y-0.5">
-                  <div className="flex justify-between font-bold text-[#111315]">
+                <div key={evt.id || i} className="border-l-2 border-[#111315] dark:border-amber-400 pl-3 py-1 space-y-0.5">
+                  <div className="flex justify-between font-bold text-[#111315] dark:text-slate-100">
                     <span>{evt.event_type}</span>
-                    <span className="text-[10px] text-[#48525B]">
+                    <span className="text-[10px] text-[#48525B] dark:text-slate-400">
                       {new Date(evt.occurred_at).toLocaleTimeString('en-IN')}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#48525B] font-sans">
+                  <div className="text-[11px] text-[#48525B] dark:text-slate-400 font-sans">
                     By: {evt.actor?.name || evt.actor?.role}
                   </div>
-                  <div className="text-[9px] text-[#9CA3AF] truncate">
+                  <div className="text-[9px] text-[#9CA3AF] dark:text-slate-500 truncate">
                     SHA: {evt.hash.substring(0, 32)}...
                   </div>
                 </div>
@@ -228,12 +228,12 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
         </div>
 
         {/* Footer Link to Public Proof */}
-        <div className="p-3 border-t bg-gray-50 flex justify-between items-center text-xs font-mono">
+        <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-950 flex justify-between items-center text-xs font-mono">
           <a
             href={`/v/${challan.challan_no}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[#2563EB] font-bold hover:underline"
+            className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-blue-400 font-bold hover:underline"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Open Public Proof /v/{challan.challan_no}</span>
@@ -242,7 +242,7 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 bg-[#111315] text-white rounded font-bold cursor-pointer"
+            className="px-3 py-1.5 bg-[#111315] dark:bg-amber-400 text-white dark:text-slate-950 rounded font-bold cursor-pointer transition-colors"
           >
             Close Drawer
           </button>

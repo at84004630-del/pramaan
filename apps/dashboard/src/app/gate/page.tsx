@@ -55,6 +55,7 @@ import {
   flushOutbox,
   type OutboxItem,
 } from '@/lib/idb-outbox';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import Link from 'next/link';
 
 const YARD_CONTEXT: YardContext = {
@@ -559,32 +560,32 @@ export default function GateDispatchPage() {
   return (
     <div
       suppressHydrationWarning
-      className="w-full max-w-7xl mx-auto min-h-screen flex flex-col p-3 sm:p-6 font-sans space-y-5"
+      className="w-full max-w-7xl mx-auto min-h-screen flex flex-col p-3 sm:p-6 font-sans space-y-5 text-slate-900 dark:text-slate-100 transition-colors"
     >
       {/* 1. Command Center Header */}
-      <header className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <header className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4 transition-colors">
         <div className="flex items-center gap-3.5">
           <div className="relative">
-            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600 font-black text-lg">
+            <div className="w-11 h-11 rounded-xl bg-amber-500/10 dark:bg-amber-400/15 border border-amber-500/30 dark:border-amber-400/40 flex items-center justify-center text-amber-600 dark:text-amber-400 font-black text-lg">
               🎙️
             </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white animate-pulse" />
+            <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 animate-pulse" />
           </div>
 
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-lg font-black font-mono tracking-tight text-slate-900 uppercase">
+              <h1 className="text-base sm:text-lg font-black font-mono tracking-tight text-slate-900 dark:text-white uppercase">
                 Pramaan Gate Voice Terminal
               </h1>
-              <span className="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-bold border border-slate-200">
+              <span className="text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-full font-bold border border-slate-200 dark:border-slate-700">
                 गेट डिस्पैच OS
               </span>
-              <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold border border-emerald-200 flex items-center gap-1">
+              <span className="text-[10px] font-mono bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full font-bold border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                 Live Acoustic Telemetry
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-sans mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans mt-0.5">
               {YARD_CONTEXT.yardName} • Clerk: <strong>Ram Ashray (Gate #1)</strong>
             </p>
           </div>
@@ -600,12 +601,12 @@ export default function GateDispatchPage() {
             }}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer transition-all border ${
               isVoiceMuted
-                ? 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200'
-                : 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100 shadow-2xs'
+                ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-2xs'
             }`}
             title="Click to Mute or Unmute the agent voice"
           >
-            {isVoiceMuted ? <VolumeX className="w-3.5 h-3.5 text-slate-500" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-600" />}
+            {isVoiceMuted ? <VolumeX className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
             <span>{isVoiceMuted ? 'Agent Voice: MUTED (आवाज़ बंद)' : 'Agent Voice: ON (चालू)'}</span>
           </button>
 
@@ -615,8 +616,8 @@ export default function GateDispatchPage() {
             onClick={() => setIsOnline(!isOnline)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer transition-all border ${
               isOnline
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/50'
             }`}
             title="Click to toggle offline simulation"
           >
@@ -628,7 +629,7 @@ export default function GateDispatchPage() {
           <button
             type="button"
             onClick={() => setIsOutboxOpen(true)}
-            className="relative px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl cursor-pointer flex items-center gap-1.5 text-xs font-mono transition-colors shadow-xs"
+            className="relative px-3 py-1.5 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-xl cursor-pointer flex items-center gap-1.5 text-xs font-mono transition-colors shadow-xs border border-transparent dark:border-slate-700"
             title="View offline outbox queue"
           >
             <Inbox className="w-3.5 h-3.5 text-amber-400" />
@@ -639,6 +640,8 @@ export default function GateDispatchPage() {
               </span>
             )}
           </button>
+
+          <ThemeToggle />
 
           <LanguageToggle language={lang} onChange={setLang} />
         </div>

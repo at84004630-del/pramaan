@@ -325,26 +325,26 @@ export default function YardDashboardPage() {
   return (
     <div
       suppressHydrationWarning
-      className="min-h-screen bg-slate-50 text-slate-900 p-3 sm:p-6 font-sans space-y-5"
+      className="min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-3 sm:p-6 font-sans space-y-5 transition-colors"
     >
       <div className="max-w-7xl mx-auto space-y-5">
         {/* 1. Command Center Header (Elevated Modern SaaS Layout) */}
-        <header className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <header className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4 transition-colors">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-700 font-black text-xl shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-400/15 border border-amber-500/30 dark:border-amber-400/40 flex items-center justify-center text-amber-700 dark:text-amber-400 font-black text-xl shrink-0">
               🏢
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-sans font-extrabold text-slate-950 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-sans font-extrabold text-slate-950 dark:text-white tracking-tight">
                   Gomti ReadyMix & Aggregates Pvt. Ltd.
                 </h1>
-                <span className="text-[11px] font-sans bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold border border-emerald-200 flex items-center gap-1.5">
+                <span className="text-[11px] font-sans bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 px-2.5 py-0.5 rounded-full font-bold border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                   Shaheed Path Yard, Lucknow
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-sans mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-sans mt-0.5">
                 Yard Executive Command Center • Managing Director: <strong>Er. Pradeep Mishra</strong> • Rule 55 CGST
               </p>
             </div>
@@ -360,10 +360,10 @@ export default function YardDashboardPage() {
             <button
               type="button"
               onClick={() => setIsExportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-black text-amber-400 rounded-xl text-xs font-sans font-bold cursor-pointer shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 dark:bg-amber-400 hover:bg-black dark:hover:bg-amber-300 text-amber-400 dark:text-slate-950 rounded-xl text-xs font-sans font-bold cursor-pointer shadow-xs transition-colors"
               title="Open User-Driven Excel & Tally Export Studio"
             >
-              <FileSpreadsheet className="w-4 h-4 text-amber-400" />
+              <FileSpreadsheet className="w-4 h-4 text-amber-400 dark:text-slate-950" />
               <span>Export Excel / Tally</span>
             </button>
 
@@ -379,7 +379,7 @@ export default function YardDashboardPage() {
 
             <Link
               href="/gate"
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-sans font-bold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-sans font-bold cursor-pointer transition-colors"
               title="Open Full Voice Weighbridge Gate Terminal"
             >
               <span>Gate Terminal ↗</span>
@@ -390,14 +390,14 @@ export default function YardDashboardPage() {
         </header>
 
         {/* 2. Scaler x Wispr Flow Evaluator Sandbox (Collapsible to eliminate clutter for real users) */}
-        <section className="border border-slate-200/90 rounded-2xl bg-white shadow-2xs overflow-hidden transition-all">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-50/80 text-xs font-sans text-slate-700">
+        <section className="border border-slate-200/90 dark:border-slate-800 rounded-2xl bg-white dark:bg-[#111827] shadow-2xs overflow-hidden transition-all">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-50/80 dark:bg-slate-900/80 text-xs font-sans text-slate-700 dark:text-slate-300">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-bold text-slate-900">
+              <span className="font-bold text-slate-900 dark:text-white">
                 Lucknow Pilot Yard Active ({challans.length} Dispatches &bull; ₹1,24,800 Volume)
               </span>
-              <span className="text-[10px] text-slate-500 hidden sm:inline">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:inline">
                 &bull; Zero-Key Demo Mode &bull; SHA-256 Ledger: ACTIVE
               </span>
             </div>
@@ -405,7 +405,7 @@ export default function YardDashboardPage() {
             <button
               type="button"
               onClick={() => setShowSandbox(!showSandbox)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-xl font-bold cursor-pointer transition-colors shadow-2xs text-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl font-bold cursor-pointer transition-colors shadow-2xs text-xs"
             >
               <Sliders className="w-3.5 h-3.5 text-amber-500" />
               <span>{showSandbox ? 'Hide Simulation Controls ▲' : 'Show Simulation Controls ▼'}</span>
@@ -413,9 +413,9 @@ export default function YardDashboardPage() {
           </div>
 
           {showSandbox && (
-            <div className="p-4 bg-gradient-to-r from-emerald-500/5 via-slate-50 to-amber-500/5 border-t border-slate-200 animate-slide-up space-y-3">
+            <div className="p-4 bg-gradient-to-r from-emerald-500/5 via-slate-50 to-amber-500/5 dark:from-emerald-950/20 dark:via-slate-900 dark:to-amber-950/20 border-t border-slate-200 dark:border-slate-800 animate-slide-up space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs text-slate-600 font-sans">
+                <div className="text-xs text-slate-600 dark:text-slate-400 font-sans">
                   Quick simulation triggers for hackathon evaluators to test event lifecycle without manual typing:
                 </div>
               </div>
@@ -424,7 +424,7 @@ export default function YardDashboardPage() {
                 <button
                   type="button"
                   onClick={handleRestorePilotData}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 rounded-xl font-bold cursor-pointer border border-slate-300 transition-colors shadow-xs text-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl font-bold cursor-pointer border border-slate-300 dark:border-slate-700 transition-colors shadow-xs text-xs"
                   title="Restore default 4 seeded dispatches"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -434,37 +434,37 @@ export default function YardDashboardPage() {
                 <button
                   type="button"
                   onClick={handleSimulateNewVoiceDispatch}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold cursor-pointer border border-amber-300 transition-colors text-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 dark:bg-amber-950/40 hover:bg-amber-200 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-300 rounded-xl font-bold cursor-pointer border border-amber-300 dark:border-amber-700 transition-colors text-xs"
                   title="Simulate a new truck dispatch spoken at the gate"
                 >
-                  <Zap className="w-3.5 h-3.5 text-amber-700" />
+                  <Zap className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                   <span>Simulate Spoken Gate Dispatch</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleSimulateBuyerConfirm}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-xl font-bold cursor-pointer border border-emerald-300 transition-colors text-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-100 dark:bg-emerald-950/40 hover:bg-emerald-200 dark:hover:bg-emerald-900/50 text-emerald-900 dark:text-emerald-300 rounded-xl font-bold cursor-pointer border border-emerald-300 dark:border-emerald-700 transition-colors text-xs"
                   title="Simulate buyer confirming delivery on WhatsApp"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                   <span>Simulate WhatsApp Tap</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleSimulateBuyerDispute}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-900 rounded-xl font-bold cursor-pointer border border-rose-300 transition-colors text-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 dark:bg-rose-950/40 hover:bg-rose-200 dark:hover:bg-rose-900/50 text-rose-900 dark:text-rose-300 rounded-xl font-bold cursor-pointer border border-rose-300 dark:border-rose-700 transition-colors text-xs"
                   title="Simulate buyer reporting dispute"
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-700" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
                   <span>Simulate Dispute</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleWipeData}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold cursor-pointer border border-rose-200 transition-colors text-xs ml-auto"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 rounded-xl font-bold cursor-pointer border border-rose-200 dark:border-rose-800 transition-colors text-xs ml-auto"
                   title="Wipe data to test clean slate"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -475,8 +475,8 @@ export default function YardDashboardPage() {
           )}
 
           {sandboxNotification && (
-            <div className="p-2.5 bg-amber-50 border-t border-amber-300 text-amber-900 text-xs flex items-center gap-2 font-bold animate-slide-up">
-              <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+            <div className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border-t border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2 font-bold animate-slide-up">
+              <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
               <span>{sandboxNotification}</span>
             </div>
           )}
@@ -488,9 +488,9 @@ export default function YardDashboardPage() {
         {/* 4. Main Operational Layout: Table & DayTape */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 items-start font-sans">
           {/* Left 3 cols: Dense Keyboard-friendly Challan Table */}
-          <div className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+          <div className="lg:col-span-3 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden transition-colors">
             {/* Table Toolbar */}
-            <div className="p-3.5 sm:p-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-3.5 sm:p-4 bg-slate-50/70 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               {/* Filter Tabs */}
               <div className="flex flex-wrap items-center gap-1.5 text-xs font-sans">
                 {[
@@ -506,8 +506,8 @@ export default function YardDashboardPage() {
                     onClick={() => setStatusFilter(tab.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                       statusFilter === tab.id
-                        ? 'bg-slate-900 text-amber-400 shadow-xs'
-                        : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-400'
+                        ? 'bg-slate-900 dark:bg-amber-400 text-amber-400 dark:text-slate-950 shadow-xs'
+                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
                     }`}
                   >
                     {tab.label}
@@ -524,17 +524,17 @@ export default function YardDashboardPage() {
                     placeholder="Filter challan, plate, buyer..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full text-xs pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-slate-400 font-sans"
+                    className="w-full text-xs pl-9 pr-3 py-1.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-slate-400 font-sans"
                   />
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setIsExportModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-xl text-xs font-sans font-bold cursor-pointer shadow-2xs transition-colors shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-sans font-bold cursor-pointer shadow-2xs transition-colors shrink-0"
                   title="Export Current Table as Formatted Excel or Tally CSV"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span className="hidden sm:inline">Export Excel</span>
                 </button>
               </div>
@@ -544,7 +544,7 @@ export default function YardDashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-100 text-slate-700 font-bold uppercase text-[11px] tracking-wider border-b border-slate-200">
+                  <tr className="bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 font-bold uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-slate-800">
                     <th className="py-3 px-3.5">Challan #</th>
                     <th className="py-3 px-3.5">Vehicle Plate</th>
                     <th className="py-3 px-3.5">Buyer Party & Site</th>
@@ -554,10 +554,10 @@ export default function YardDashboardPage() {
                     <th className="py-3 px-3.5 text-center">Proof Trail</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-sans">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-sans">
                   {filteredChallans.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-slate-400 font-sans">
+                      <td colSpan={7} className="py-12 text-center text-slate-400 dark:text-slate-500 font-sans">
                         No dispatches found matching filter criteria. Tap "Restore Pilot Preset" to load demo data.
                       </td>
                     </tr>
@@ -566,27 +566,27 @@ export default function YardDashboardPage() {
                       <tr
                         key={c.id}
                         onClick={() => setSelectedChallan(c)}
-                        className="hover:bg-amber-500/10 cursor-pointer transition-colors"
+                        className="hover:bg-amber-500/10 dark:hover:bg-slate-800/60 cursor-pointer transition-colors"
                       >
-                        <td className="py-3 px-3.5 font-mono font-bold text-slate-900 text-xs">
+                        <td className="py-3 px-3.5 font-mono font-bold text-slate-900 dark:text-slate-100 text-xs">
                           #{c.challan_no}
                         </td>
                         <td className="py-3 px-3.5">
                           <PlateBadge plate={c.vehicle_plate} size="sm" />
                         </td>
                         <td className="py-3 px-3.5">
-                          <div className="font-bold text-slate-900 text-sm">{c.party_name}</div>
-                          <div className="text-xs text-slate-500 mt-0.5">{c.site_name}</div>
+                          <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">{c.party_name}</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{c.site_name}</div>
                         </td>
                         <td className="py-3 px-3.5">
-                          <span className="font-bold text-slate-900 text-sm">
+                          <span className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                             {c.lines?.[0]?.qty || 6} {c.lines?.[0]?.unit || 'cum'}
                           </span>{' '}
-                          <span className="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-mono font-bold">
+                          <span className="text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md font-mono font-bold border border-slate-200 dark:border-slate-700">
                             {c.lines?.[0]?.material_code || 'M25'}
                           </span>
                         </td>
-                        <td className="py-3 px-3.5 text-right font-mono font-extrabold text-sm text-slate-900">
+                        <td className="py-3 px-3.5 text-right font-mono font-extrabold text-sm text-slate-900 dark:text-emerald-400">
                           ₹{((c.total_paise || 3120000) / 100).toLocaleString('en-IN')}
                         </td>
                         <td className="py-3 px-3.5 text-center">
@@ -599,9 +599,9 @@ export default function YardDashboardPage() {
                               e.stopPropagation();
                               setSelectedChallan(c);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-900 font-bold cursor-pointer shadow-2xs transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 font-bold cursor-pointer shadow-2xs transition-colors"
                           >
-                            <Eye className="w-3.5 h-3.5 text-emerald-600" />
+                            <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span>Inspect</span>
                           </button>
                         </td>
@@ -613,7 +613,7 @@ export default function YardDashboardPage() {
             </div>
 
             {/* Table Footer */}
-            <div className="p-3.5 bg-slate-50 border-t border-slate-100 text-xs text-slate-500 font-sans flex justify-between items-center">
+            <div className="p-3.5 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 font-sans flex justify-between items-center">
               <span>Showing {filteredChallans.length} of {challans.length} Dispatches</span>
               <span>Delivery Challan under Rule 55, CGST Rules 2017. Statutory Footer Active.</span>
             </div>
