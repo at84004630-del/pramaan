@@ -44,7 +44,7 @@ const INITIAL_PILOT_CHALLANS = [
     vehicle_plate: 'UP32 KT 4412',
     driver_name: 'Ramesh Kumar',
     total_paise: 3120000,
-    created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
+    created_at: '2026-11-30T09:15:00.000Z',
     lines: [{ material_code: 'M25', qty: 6.0, unit: 'cum', rate_paise: 520000, amount_paise: 3120000 }],
   },
   {
@@ -56,7 +56,7 @@ const INITIAL_PILOT_CHALLANS = [
     vehicle_plate: 'UP32 KT 4412',
     driver_name: 'Ramesh Kumar',
     total_paise: 3120000,
-    created_at: new Date(Date.now() - 3600000 * 5).toISOString(),
+    created_at: '2026-11-30T06:15:00.000Z',
     lines: [{ material_code: 'M25', qty: 6.0, unit: 'cum', rate_paise: 520000, amount_paise: 3120000 }],
   },
   {
@@ -68,7 +68,7 @@ const INITIAL_PILOT_CHALLANS = [
     vehicle_plate: 'UP32 MN 8810',
     driver_name: 'Suresh Yadav',
     total_paise: 3080000,
-    created_at: new Date(Date.now() - 1800000).toISOString(), // 30 min ago (<2h)
+    created_at: '2026-11-30T10:30:00.000Z',
     lines: [{ material_code: 'M30', qty: 5.5, unit: 'cum', rate_paise: 560000, amount_paise: 3080000 }],
   },
   {
@@ -80,7 +80,7 @@ const INITIAL_PILOT_CHALLANS = [
     vehicle_plate: 'UP32 MN 8810',
     driver_name: 'Suresh Yadav',
     total_paise: 3080000,
-    created_at: new Date(Date.now() - 3600000 * 3).toISOString(),
+    created_at: '2026-11-30T08:00:00.000Z',
     lines: [{ material_code: 'M30', qty: 5.5, unit: 'cum', rate_paise: 560000, amount_paise: 3080000 }],
   },
 ];
@@ -191,7 +191,10 @@ export default function YardDashboardPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111315] p-3 sm:p-6 font-sans">
+    <div
+      suppressHydrationWarning
+      className="min-h-screen bg-[#F8F9FA] text-[#111315] p-3 sm:p-6 font-sans"
+    >
       <div className="max-w-7xl mx-auto space-y-4">
         {/* 1. Command Center Header */}
         <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#111315] pb-3 bg-white p-4 rounded-sm shadow-sm">

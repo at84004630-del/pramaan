@@ -164,7 +164,10 @@ export default function PublicProofPage({
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto min-h-screen bg-[#F3F4F6] text-[#111315] p-3 sm:p-6 font-sans">
+    <div
+      suppressHydrationWarning
+      className="w-full max-w-2xl mx-auto min-h-screen bg-[#F3F4F6] text-[#111315] p-3 sm:p-6 font-sans"
+    >
       {/* 1. Official Header & Cryptographic Seal */}
       <header className="bg-white border-2 border-[#111315] rounded-sm p-4 sm:p-5 shadow-sm mb-4 relative overflow-hidden">
         {/* Subtle Watermark */}

@@ -91,7 +91,10 @@ export default function DispatchReplayPage() {
   }, [isPlaying]);
 
   return (
-    <div className="min-h-screen bg-[#F0F2F5] text-[#111315] p-3 sm:p-6 font-sans">
+    <div
+      suppressHydrationWarning
+      className="min-h-screen bg-[#F0F2F5] text-[#111315] p-3 sm:p-6 font-sans"
+    >
       <div className="max-w-5xl mx-auto space-y-4">
         {/* Navigation Bar */}
         <div className="flex items-center justify-between">

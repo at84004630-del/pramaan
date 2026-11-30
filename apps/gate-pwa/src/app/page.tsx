@@ -311,7 +311,10 @@ export default function GateDispatchPage() {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto min-h-screen flex flex-col p-3 sm:p-5 font-sans">
+    <div
+      suppressHydrationWarning
+      className="w-full max-w-5xl mx-auto min-h-screen flex flex-col p-3 sm:p-5 font-sans"
+    >
       {/* 1. Industrial Gate Header */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#111315] pb-3 mb-4 bg-white p-3.5 rounded-sm shadow-sm">
         <div className="flex items-center gap-3">
