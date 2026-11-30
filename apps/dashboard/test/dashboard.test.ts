@@ -4,7 +4,7 @@ import { GET as getTallyCsv } from '../src/app/api/export/tally/route.js';
 
 describe('Milestone 5 Gate: Dashboard & Tally CSV Export Verification', () => {
   it('generates a valid, parseable Tally/GST Delivery Challan CSV with mandatory legal disclosures', async () => {
-    const res = await getTallyCsv();
+    const res = await getTallyCsv(new Request('http://localhost/api/export/tally'));
     expect(res.status).toBe(200);
     expect(res.headers.get('Content-Type')).toContain('text/csv');
 

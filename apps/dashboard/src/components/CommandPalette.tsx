@@ -116,12 +116,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               <Command.Item
                 onSelect={() => {
                   setOpen(false);
-                  window.location.href = '/api/export/tally';
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('open-export-modal'));
+                  }
                 }}
                 className="flex items-center gap-2 p-2 rounded-xl hover:bg-slate-100 hover:text-slate-950 cursor-pointer text-slate-700 transition-colors"
               >
-                <FileSpreadsheet className="w-4 h-4 text-slate-600" />
-                <span className="font-semibold">Export Tally Delivery Challan CSV</span>
+                <FileSpreadsheet className="w-4 h-4 text-amber-500" />
+                <span className="font-semibold">Export Excel & Tally Challan Register (एक्सेल व टैली एक्सपोर्ट)</span>
               </Command.Item>
 
               <Command.Item
