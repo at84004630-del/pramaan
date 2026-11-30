@@ -2,17 +2,19 @@
 
 @layer base {
   :root {
-    --ink-black: #111315;
-    --concrete-bg: #F3F4F6;
+    --ink-black: #0F172A;
+    --concrete-bg: #F8FAFC;
+    --safety-amber: #F59E0B;
     --safety-yellow: #FBBF24;
-    --brick-red: #DC2626;
     --diesel-green: #059669;
+    --brick-red: #DC2626;
   }
 
   body {
-    background-color: #F8F9FA;
-    color: var(--ink-black);
+    background-color: #F8FAFC;
+    color: #0F172A;
     font-family: 'Mukta', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 
   code, kbd, samp, pre {
@@ -20,9 +22,10 @@
   }
 }
 
+/* Authentic Stamp Slam Animation */
 @keyframes stampSlam {
   0% {
-    transform: scale(1.6) rotate(-15deg);
+    transform: scale(1.8) rotate(-20deg);
     opacity: 0;
   }
   60% {
@@ -38,5 +41,89 @@
 }
 
 .animate-stamp-slam {
-  animation: stampSlam 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation: stampSlam 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Concentric Pulse Rings for Voice Microphone */
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Audio Visualizer Bar Dancing Keyframes */
+@keyframes soundBarDance {
+  0%, 100% {
+    height: 6px;
+  }
+  50% {
+    height: 34px;
+  }
+}
+
+.animate-bar-1 { animation: soundBarDance 0.8s ease-in-out infinite; }
+.animate-bar-2 { animation: soundBarDance 0.6s ease-in-out infinite 0.15s; }
+.animate-bar-3 { animation: soundBarDance 1.1s ease-in-out infinite 0.3s; }
+.animate-bar-4 { animation: soundBarDance 0.7s ease-in-out infinite 0.45s; }
+.animate-bar-5 { animation: soundBarDance 0.9s ease-in-out infinite 0.2s; }
+
+/* Gentle Shimmer for Scanning & Live Telemetry */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Smooth Slide & Fade In */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glowing Border Pulse */
+@keyframes borderGlow {
+  0%, 100% {
+    border-color: rgba(245, 158, 11, 0.3);
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.1);
+  }
+  50% {
+    border-color: rgba(245, 158, 11, 0.8);
+    box-shadow: 0 0 25px rgba(245, 158, 11, 0.35);
+  }
+}
+
+.animate-border-glow {
+  animation: borderGlow 2s ease-in-out infinite;
 }

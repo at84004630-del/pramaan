@@ -21,6 +21,7 @@ import {
   Activity,
   Send,
   Trash2,
+  Mic,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -41,7 +42,7 @@ const INITIAL_PILOT_CHALLANS = [
     challan_no: 'CH-2026-0001',
     status: 'CONFIRMED',
     party_name: 'Verma Constructions',
-    site_name: 'Vibhuti Khand Site #2',
+    site_name: 'Vibhuti Khand Site #2, Gomti Nagar',
     vehicle_plate: 'UP32 KT 4412',
     driver_name: 'Ramesh Kumar',
     total_paise: 3120000,
@@ -53,7 +54,7 @@ const INITIAL_PILOT_CHALLANS = [
     challan_no: 'CH-2026-0002',
     status: 'AUTO_CONFIRMED',
     party_name: 'Verma Constructions',
-    site_name: 'Vibhuti Khand Site #2',
+    site_name: 'Vibhuti Khand Site #2, Gomti Nagar',
     vehicle_plate: 'UP32 KT 4412',
     driver_name: 'Ramesh Kumar',
     total_paise: 3120000,
@@ -65,7 +66,7 @@ const INITIAL_PILOT_CHALLANS = [
     challan_no: 'CH-2026-0003',
     status: 'SENT',
     party_name: 'Shree Balaji Infra',
-    site_name: 'Shaheed Path Site #1',
+    site_name: 'Shaheed Path Site #1, Lucknow',
     vehicle_plate: 'UP32 MN 8810',
     driver_name: 'Suresh Yadav',
     total_paise: 3080000,
@@ -77,7 +78,7 @@ const INITIAL_PILOT_CHALLANS = [
     challan_no: 'CH-2026-0004',
     status: 'DISPUTED',
     party_name: 'Shree Balaji Infra',
-    site_name: 'Shaheed Path Site #1',
+    site_name: 'Shaheed Path Site #1, Lucknow',
     vehicle_plate: 'UP32 MN 8810',
     driver_name: 'Suresh Yadav',
     total_paise: 3080000,
@@ -90,7 +91,6 @@ export default function YardDashboardPage() {
   const [lang, setLang] = useState<SupportedLanguage>('hi');
   const [challans, setChallans] = useState<any[]>(INITIAL_PILOT_CHALLANS);
   const [events, setEvents] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedChallan, setSelectedChallan] = useState<any | null>(null);
@@ -132,7 +132,7 @@ export default function YardDashboardPage() {
       challan_no: nextNo,
       status: 'SENT',
       party_name: 'Verma Constructions',
-      site_name: 'Vibhuti Khand Site #2',
+      site_name: 'Vibhuti Khand Site #2, Gomti Nagar',
       vehicle_plate: 'UP32 KT 4412',
       driver_name: 'Ramesh Kumar',
       total_paise: 3120000,
@@ -262,20 +262,28 @@ export default function YardDashboardPage() {
   return (
     <div
       suppressHydrationWarning
-      className="min-h-screen bg-[#F8F9FA] text-[#111315] p-3 sm:p-6 font-sans"
+      className="min-h-screen bg-slate-50 text-slate-900 p-3 sm:p-6 font-sans space-y-5"
     >
-      <div className="max-w-7xl mx-auto space-y-4">
-        {/* 1. Command Center Header */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#111315] pb-3 bg-white p-4 rounded-sm shadow-sm">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-3.5 h-3.5 rounded-full bg-[#FBBF24] border-2 border-[#78350F] shadow-sm animate-pulse" />
-              <h1 className="text-base sm:text-xl font-mono font-black uppercase tracking-wider text-[#111315]">
-                PRAMAAN YARD COMMAND CENTER (प्रमाण डैशबोर्ड)
-              </h1>
+      <div className="max-w-7xl mx-auto space-y-5">
+        {/* 1. Command Center Header (Elevated Modern SaaS Layout) */}
+        <header className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600 font-black text-lg">
+              🏢
             </div>
-            <div className="text-xs text-[#48525B] font-mono mt-0.5">
-              Gomti ReadyMix & Aggregates Pvt. Ltd. • Er. Pradeep Mishra (Managing Director)
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-base sm:text-xl font-mono font-black uppercase tracking-tight text-slate-900">
+                  PRAMAAN YARD COMMAND CENTER (प्रमाण डैशबोर्ड)
+                </h1>
+                <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold border border-emerald-200 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                  Lucknow Pilot Yard Active
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 font-sans mt-0.5">
+                Gomti ReadyMix & Aggregates Pvt. Ltd. • <strong>Er. Pradeep Mishra (Owner & Managing Director)</strong>
+              </p>
             </div>
           </div>
 
@@ -286,38 +294,38 @@ export default function YardDashboardPage() {
               onToggleLang={() => setLang(lang === 'hi' ? 'en' : 'hi')}
             />
 
+            <Link
+              href="/gate"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-mono font-bold cursor-pointer shadow-xs transition-colors"
+            >
+              <Mic className="w-4 h-4 text-slate-950" />
+              <span>Gate Terminal</span>
+            </Link>
+
             <a
               href="/api/export/tally"
               download
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#111315] hover:bg-black text-[#FBBF24] rounded text-xs font-mono font-bold cursor-pointer transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-black text-amber-400 rounded-xl text-xs font-mono font-bold cursor-pointer transition-colors shadow-xs"
               title="Export Tally-compatible GST Delivery Challan CSV"
             >
-              <FileSpreadsheet className="w-4 h-4 text-[#FBBF24]" />
+              <FileSpreadsheet className="w-4 h-4 text-amber-400" />
               <span>Export Tally CSV</span>
             </a>
 
             <Link
               href="/buyer-simulator"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#00A884] hover:bg-[#029070] text-white rounded text-xs font-mono font-bold cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-mono font-bold cursor-pointer shadow-xs transition-colors"
             >
               <Smartphone className="w-4 h-4" />
-              <span>Buyer WhatsApp</span>
+              <span>WhatsApp Simulator</span>
             </Link>
 
             <Link
               href="/replay"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded text-xs font-mono font-bold cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-mono font-bold cursor-pointer shadow-xs transition-colors"
             >
               <Play className="w-4 h-4" />
-              <span>Dispatch Replay</span>
-            </Link>
-
-            <Link
-              href="/overrides"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#DC2626] text-[#DC2626] rounded text-xs font-mono font-bold hover:bg-[#FEE2E2]"
-            >
-              <ShieldAlert className="w-4 h-4" />
-              <span>Overrides</span>
+              <span>Replay</span>
             </Link>
 
             <LanguageToggle language={lang} onChange={setLang} />
@@ -325,18 +333,18 @@ export default function YardDashboardPage() {
         </header>
 
         {/* 2. Hackathon Demo Controls & Presentation Sandbox (Inspired by Evaluator Benchmark) */}
-        <section className="bg-white border-2 border-[#111315] p-3.5 sm:p-4 rounded-sm shadow-sm font-mono text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2.5 mb-2.5">
+        <section className="bg-gradient-to-r from-emerald-500/5 via-slate-50 to-amber-500/5 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs font-mono text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5 mb-3">
             <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#059669]" />
-              <span className="font-black text-sm uppercase text-[#111315]">
+              <Sliders className="w-4 h-4 text-emerald-600" />
+              <span className="font-black text-xs sm:text-sm uppercase text-slate-900">
                 Hackathon Demo Controls & Presentation Sandbox
               </span>
-              <span className="text-[10px] bg-[#059669]/15 text-[#059669] px-2 py-0.5 rounded font-bold border border-[#059669]/30">
-                PRELOADED LUCKNOW PILOT (4 DISPATCHES)
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold border border-emerald-300">
+                PRELOADED LUCKNOW PILOT ({challans.length} DISPATCHES)
               </span>
             </div>
-            <div className="text-[11px] text-[#6B7280]">
+            <div className="text-[11px] text-slate-500 font-sans">
               Instant controls for judges to simulate events without typing
             </div>
           </div>
@@ -346,7 +354,7 @@ export default function YardDashboardPage() {
               <button
                 type="button"
                 onClick={handleWipeData}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-[#DC2626] rounded font-bold cursor-pointer border border-red-300 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold cursor-pointer border border-rose-300 transition-colors"
                 title="Wipe data to test clean state"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -356,7 +364,7 @@ export default function YardDashboardPage() {
               <button
                 type="button"
                 onClick={handleRestorePilotData}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-[#111315] rounded font-bold cursor-pointer border border-gray-300 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 rounded-xl font-bold cursor-pointer border border-slate-300 transition-colors shadow-xs"
                 title="Restore default 4 seeded dispatches"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -366,43 +374,43 @@ export default function YardDashboardPage() {
               <button
                 type="button"
                 onClick={handleSimulateNewVoiceDispatch}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEF08A] hover:bg-[#FDE047] text-[#78350F] rounded font-bold cursor-pointer border border-[#CA8A04] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold cursor-pointer border border-amber-300 transition-colors"
                 title="Simulate a new truck dispatch spoken at the gate"
               >
-                <Zap className="w-3.5 h-3.5 text-[#B45309]" />
+                <Zap className="w-3.5 h-3.5 text-amber-700" />
                 <span>Simulate Spoken Gate Dispatch</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleSimulateBuyerConfirm}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#D1FAE5] hover:bg-[#A7F3D0] text-[#065F46] rounded font-bold cursor-pointer border border-[#059669] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-xl font-bold cursor-pointer border border-emerald-300 transition-colors"
                 title="Simulate buyer confirming delivery on WhatsApp"
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                 <span>Simulate WhatsApp Tap</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleSimulateBuyerDispute}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEE2E2] hover:bg-[#FECACA] text-[#991B1B] rounded font-bold cursor-pointer border border-[#DC2626] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-900 rounded-xl font-bold cursor-pointer border border-rose-300 transition-colors"
                 title="Simulate buyer reporting dispute"
               >
-                <AlertTriangle className="w-3.5 h-3.5 text-[#DC2626]" />
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-700" />
                 <span>Simulate Dispute</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-1 text-[11px] text-[#4B5563]">
-              <Activity className="w-3.5 h-3.5 text-[#059669] animate-pulse" />
-              <span>Telemetry: 100% In-Memory Chaining Active</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+              <Activity className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
+              <span>SHA-256 Ledger: ACTIVE</span>
             </div>
           </div>
 
           {sandboxNotification && (
-            <div className="mt-2.5 p-2 bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] rounded text-xs flex items-center gap-2 font-bold animate-fadeIn">
-              <Sparkles className="w-4 h-4 text-[#D97706]" />
+            <div className="mt-3 p-2.5 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl text-xs flex items-center gap-2 font-bold animate-slide-up">
+              <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
               <span>{sandboxNotification}</span>
             </div>
           )}
@@ -412,11 +420,11 @@ export default function YardDashboardPage() {
         <MoneyAtRisk challans={challans} />
 
         {/* 4. Main Operational Layout: Table & DayTape */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start font-mono">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 items-start font-mono">
           {/* Left 3 cols: Dense Keyboard-friendly Challan Table */}
-          <div className="lg:col-span-3 bg-white border-2 border-[#111315] rounded-sm shadow-sm overflow-hidden">
+          <div className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
             {/* Table Toolbar */}
-            <div className="p-3 sm:p-4 bg-[#F9FAFB] border-b flex flex-wrap items-center justify-between gap-3">
+            <div className="p-3.5 sm:p-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               {/* Filter Tabs */}
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
                 {[
@@ -430,10 +438,10 @@ export default function YardDashboardPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setStatusFilter(tab.id)}
-                    className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                       statusFilter === tab.id
-                        ? 'bg-[#111315] text-[#FBBF24] shadow-sm'
-                        : 'bg-white text-[#48525B] border border-gray-200 hover:border-black'
+                        ? 'bg-slate-900 text-amber-400 shadow-xs'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-400'
                     }`}
                   >
                     {tab.label}
@@ -443,13 +451,13 @@ export default function YardDashboardPage() {
 
               {/* Search Bar */}
               <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
                   type="text"
                   placeholder="Filter challan, plate, buyer..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full text-xs pl-8 pr-3 py-1.5 border border-gray-300 rounded bg-white focus:outline-none focus:border-[#111315]"
+                  className="w-full text-xs pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-slate-400"
                 />
               </div>
             </div>
@@ -458,21 +466,21 @@ export default function YardDashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#111315] text-[#FBBF24] font-black uppercase text-[10px] tracking-wider border-b">
-                    <th className="py-2.5 px-3">Challan #</th>
-                    <th className="py-2.5 px-3">Vehicle Plate</th>
-                    <th className="py-2.5 px-3">Buyer Party & Site</th>
-                    <th className="py-2.5 px-3">Material & Qty</th>
-                    <th className="py-2.5 px-3 text-right">Challan Total</th>
-                    <th className="py-2.5 px-3 text-center">Lifecycle Status</th>
-                    <th className="py-2.5 px-3 text-center">Proof Trail</th>
+                  <tr className="bg-slate-900 text-amber-400 font-black uppercase text-[10px] tracking-wider border-b border-slate-800">
+                    <th className="py-3 px-3.5">Challan #</th>
+                    <th className="py-3 px-3.5">Vehicle Plate</th>
+                    <th className="py-3 px-3.5">Buyer Party & Site</th>
+                    <th className="py-3 px-3.5">Material & Qty</th>
+                    <th className="py-3 px-3.5 text-right">Challan Total</th>
+                    <th className="py-3 px-3.5 text-center">Lifecycle Status</th>
+                    <th className="py-3 px-3.5 text-center">Proof Trail</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 font-mono">
+                <tbody className="divide-y divide-slate-100 font-mono">
                   {filteredChallans.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-gray-400">
-                        No dispatches found matching filter criteria.
+                      <td colSpan={7} className="py-12 text-center text-slate-400">
+                        No dispatches found matching filter criteria. Tap "Restore Pilot Preset" to load demo data.
                       </td>
                     </tr>
                   ) : (
@@ -480,42 +488,42 @@ export default function YardDashboardPage() {
                       <tr
                         key={c.id}
                         onClick={() => setSelectedChallan(c)}
-                        className="hover:bg-[#FEF08A]/20 cursor-pointer transition-colors"
+                        className="hover:bg-amber-500/10 cursor-pointer transition-colors"
                       >
-                        <td className="py-2.5 px-3 font-bold text-[#111315]">
+                        <td className="py-3 px-3.5 font-bold text-slate-900">
                           #{c.challan_no}
                         </td>
-                        <td className="py-2.5 px-3">
+                        <td className="py-3 px-3.5">
                           <PlateBadge plate={c.vehicle_plate} size="sm" />
                         </td>
-                        <td className="py-2.5 px-3">
-                          <div className="font-bold text-[#111315]">{c.party_name}</div>
-                          <div className="text-[10px] text-gray-500">{c.site_name}</div>
+                        <td className="py-3 px-3.5">
+                          <div className="font-bold text-slate-900">{c.party_name}</div>
+                          <div className="text-[10px] text-slate-500">{c.site_name}</div>
                         </td>
-                        <td className="py-2.5 px-3">
-                          <span className="font-bold text-[#111315]">
+                        <td className="py-3 px-3.5">
+                          <span className="font-bold text-slate-900">
                             {c.lines?.[0]?.qty || 6} {c.lines?.[0]?.unit || 'cum'}
                           </span>{' '}
-                          <span className="text-[10px] bg-gray-100 px-1 py-0.5 rounded font-mono">
+                          <span className="text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-mono">
                             {c.lines?.[0]?.material_code || 'M25'}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-right font-bold text-[#111315]">
+                        <td className="py-3 px-3.5 text-right font-black text-slate-900">
                           ₹{((c.total_paise || 3120000) / 100).toLocaleString('en-IN')}
                         </td>
-                        <td className="py-2.5 px-3 text-center">
+                        <td className="py-3 px-3.5 text-center">
                           <StatusStamp status={c.status} size="sm" />
                         </td>
-                        <td className="py-2.5 px-3 text-center">
+                        <td className="py-3 px-3.5 text-center">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedChallan(c);
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-white hover:bg-gray-100 border border-gray-300 rounded text-[11px] text-[#111315] font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] text-slate-900 font-bold cursor-pointer shadow-2xs"
                           >
-                            <Eye className="w-3 h-3 text-[#059669]" />
+                            <Eye className="w-3 h-3 text-emerald-600" />
                             <span>Inspect</span>
                           </button>
                         </td>
@@ -527,9 +535,9 @@ export default function YardDashboardPage() {
             </div>
 
             {/* Table Footer */}
-            <div className="p-2.5 bg-gray-50 border-t text-[10px] text-[#48525B] flex justify-between items-center">
+            <div className="p-3 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-500 flex justify-between items-center">
               <span>Showing {filteredChallans.length} of {challans.length} Dispatches</span>
-              <span>Delivery Challan. Not a tax invoice. • Rule 55, CGST Rules 2017</span>
+              <span>Delivery Challan under Rule 55, CGST Rules 2017. Not a tax invoice.</span>
             </div>
           </div>
 
