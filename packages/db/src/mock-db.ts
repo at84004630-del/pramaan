@@ -85,7 +85,7 @@ export class MockDatabase {
   createChallan(
     userId: string,
     yardId: string,
-    data: Omit<Challan, 'id' | 'yard_id' | 'created_at' | 'updated_at' | 'status'> & {
+    data: Omit<Challan, 'id' | 'yard_id' | 'created_at' | 'updated_at' | 'status' | 'lines'> & {
       lines?: Array<Omit<ChallanLine, 'id' | 'challan_id' | 'created_at'>>;
     }
   ): Challan {
@@ -101,9 +101,10 @@ export class MockDatabase {
 
     const id = `challan-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
     const now = new Date().toISOString();
+    const { lines: linesInput, ...challanCore } = data;
 
     const challan: Challan = {
-      ...data,
+      ...challanCore,
       id,
       yard_id: yardId,
       status: 'DRAFT',
@@ -115,8 +116,8 @@ export class MockDatabase {
     this.challans.set(id, challan);
 
     // Save line items
-    if (data.lines && data.lines.length > 0) {
-      data.lines.forEach((l, index) => {
+    if (linesInput && linesInput.length > 0) {
+      data.lines?.forEach((l, index) => {
         const lineId = `${id}-line-${index + 1}`;
         this.challanLines.set(lineId, {
           ...l,

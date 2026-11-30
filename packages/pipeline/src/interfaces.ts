@@ -1,5 +1,6 @@
 // packages/pipeline/src/interfaces.ts
 import type { Vehicle, Party, Site, Material, Driver } from '@pramaan/db';
+export type { Vehicle, Party, Site, Material, Driver };
 
 export interface WordTimestamp {
   word: string;
