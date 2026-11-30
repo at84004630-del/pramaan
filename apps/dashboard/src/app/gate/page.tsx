@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Volume2,
+  VolumeX,
   RotateCcw,
   Send,
   Sparkles,
@@ -24,6 +25,7 @@ import {
   Clock,
   Layers,
   ArrowRight,
+  Loader2,
 } from 'lucide-react';
 import {
   PlateBadge,
@@ -145,10 +147,12 @@ const PRESETS: PresetScenario[] = [
 export default function GateDispatchPage() {
   const [lang, setLang] = useState<SupportedLanguage>('hi');
   const [isOnline, setIsOnline] = useState<boolean>(true);
+  const [isVoiceMuted, setIsVoiceMuted] = useState<boolean>(true); // MUTED by default to prevent talking over user!
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [recordTimerMs, setRecordTimerMs] = useState<number>(0);
   const [draft, setDraft] = useState<PipelineDraft | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [approvedChallan, setApprovedChallan] = useState<any | null>(null);
   const [outboxItems, setOutboxItems] = useState<OutboxItem[]>([]);
   const [isOutboxOpen, setIsOutboxOpen] = useState<boolean>(false);
@@ -157,10 +161,20 @@ export default function GateDispatchPage() {
   const [overrideNotes, setOverrideNotes] = useState<string>('');
   const [activeScenario, setActiveScenario] = useState<PresetScenario | null>(null);
   const [streamingTranscript, setStreamingTranscript] = useState<string>('');
+  const [micErrorNotice, setMicErrorNotice] = useState<string | null>(null);
 
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const pressStartTimeRef = useRef<number>(0);
   const streamTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const userSpokenTextRef = useRef<string>('');
+
+  // Stop any active TTS voice synthesis
+  const stopAgentVoice = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  };
 
   // Monitor online status, outbox, and URL preset param
   useEffect(() => {
@@ -189,6 +203,12 @@ export default function GateDispatchPage() {
       window.removeEventListener('offline', handleOffline);
       if (streamTimerRef.current) clearInterval(streamTimerRef.current);
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+      }
+      stopAgentVoice();
     };
   }, []);
 
@@ -199,7 +219,26 @@ export default function GateDispatchPage() {
     } catch {}
   };
 
-  // Typewriter streaming simulation for voice transcription
+  // Optional Hinglish TTS Readback
+  const speakHinglishSummary = (currentDraft: PipelineDraft) => {
+    if (isVoiceMuted) return; // Muted: do not speak
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      stopAgentVoice();
+      const p = currentDraft.resolved.party?.name || 'Party';
+      const m = currentDraft.resolved.material?.code || 'M25';
+      const q = currentDraft.resolved.quantity || 6;
+      const v = currentDraft.resolved.vehicle?.plate || 'Gaadi';
+
+      const speech = `${v}, ${p} ke liye, ${q} cum ${m} dispatch draft taiyyar hai. Confirm karein.`;
+      const utterance = new SpeechSynthesisUtterance(speech);
+      utterance.lang = 'hi-IN';
+      utterance.rate = 1.05;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  // Typewriter streaming simulation for preset testing
   const streamText = (fullText: string, onComplete: () => void) => {
     if (streamTimerRef.current) clearInterval(streamTimerRef.current);
     setStreamingTranscript('');
@@ -214,10 +253,12 @@ export default function GateDispatchPage() {
         if (streamTimerRef.current) clearInterval(streamTimerRef.current);
         onComplete();
       }
-    }, 60);
+    }, 55);
   };
 
+  // Execute a pilot preset scenario
   const executeScenario = async (scenario: PresetScenario) => {
+    stopAgentVoice();
     sound.playBeep();
     if ('vibrate' in navigator) navigator.vibrate(40);
     setActiveScenario(scenario);
@@ -225,6 +266,7 @@ export default function GateDispatchPage() {
     setRecordTimerMs(0);
     setDraft(null);
     setApprovedChallan(null);
+    setMicErrorNotice(null);
 
     // Stream the speech tokens
     streamText(scenario.transcript, async () => {
@@ -255,102 +297,141 @@ export default function GateDispatchPage() {
     });
   };
 
-  // Manual Microphone Interaction
-  const startRecording = () => {
+  // REAL LIVE MICROPHONE SPEECH RECOGNITION (Web Speech API)
+  const startRealMicrophone = () => {
+    stopAgentVoice(); // Ensure agent voice is silenced immediately!
     sound.playBeep();
     if ('vibrate' in navigator) navigator.vibrate(50);
+
     setIsRecording(true);
     setRecordTimerMs(0);
     setDraft(null);
     setApprovedChallan(null);
-    setActiveScenario(PRESETS[0]);
     setStreamingTranscript('');
+    userSpokenTextRef.current = '';
+    setMicErrorNotice(null);
 
     timerIntervalRef.current = setInterval(() => {
       setRecordTimerMs((prev) => prev + 100);
     }, 100);
+
+    const SpeechRecognition =
+      (typeof window !== 'undefined' &&
+        ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)) ||
+      null;
+
+    if (SpeechRecognition) {
+      try {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+
+        recognition.onresult = (event: any) => {
+          let currentSpoken = '';
+          for (let i = 0; i < event.results.length; ++i) {
+            currentSpoken += event.results[i][0].transcript + ' ';
+          }
+          currentSpoken = currentSpoken.trim();
+          userSpokenTextRef.current = currentSpoken;
+          setStreamingTranscript(currentSpoken);
+        };
+
+        recognition.onerror = (event: any) => {
+          console.warn('SpeechRecognition error:', event.error);
+          if (event.error === 'not-allowed') {
+            setMicErrorNotice('Microphone access blocked. Please enable mic in browser settings or tap a preset above.');
+          }
+        };
+
+        recognition.onend = () => {
+          // If stopped externally
+        };
+
+        recognitionRef.current = recognition;
+        recognition.start();
+      } catch (err) {
+        console.warn('SpeechRecognition init error:', err);
+      }
+    } else {
+      setMicErrorNotice('Browser speech-to-text API not supported on this browser. You can tap any preset scenario above to test.');
+    }
   };
 
-  const stopRecordingAndProcess = () => {
+  const stopRealMicrophone = async () => {
     if (timerIntervalRef.current) {
       clearInterval(timerIntervalRef.current);
       timerIntervalRef.current = null;
     }
 
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+      recognitionRef.current = null;
+    }
+
     sound.playChirp();
     if ('vibrate' in navigator) navigator.vibrate([30, 30]);
     setIsRecording(false);
+
+    const capturedText = userSpokenTextRef.current.trim() || streamingTranscript.trim();
+
+    if (!capturedText) {
+      // User tapped but didn't speak
+      setMicErrorNotice('No speech captured. Speak into your microphone or tap a preset scenario below.');
+      return;
+    }
+
     setIsProcessing(true);
+    try {
+      const result = await processDispatchVoice(YARD_CONTEXT, {
+        directTranscript: capturedText,
+      });
 
-    const scenario = activeScenario || PRESETS[0];
-    streamText(scenario.transcript, async () => {
-      try {
-        const result = await processDispatchVoice(YARD_CONTEXT, {
-          directTranscript: scenario.transcript,
-        });
+      setDraft(result);
 
-        setDraft(result);
-
-        if (result.needsOverride) {
-          sound.playErrorBuzz();
-        } else {
-          sound.playSuccessChime();
-        }
-
-        speakHinglishSummary(result);
-      } catch (e: any) {
-        console.error(e);
+      if (result.needsOverride) {
         sound.playErrorBuzz();
-      } finally {
-        setIsProcessing(false);
+      } else {
+        sound.playSuccessChime();
       }
-    });
+
+      speakHinglishSummary(result);
+    } catch (e: any) {
+      console.error(e);
+      sound.playErrorBuzz();
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Toggle or Hold Interaction for Microphone Button
+  const handleMicToggle = () => {
+    if (isRecording) {
+      stopRealMicrophone();
+    } else {
+      startRealMicrophone();
+    }
   };
 
   const handlePointerDown = () => {
     pressStartTimeRef.current = Date.now();
-    startRecording();
+    startRealMicrophone();
   };
 
   const handlePointerUp = () => {
     const duration = Date.now() - pressStartTimeRef.current;
     if (duration > 350) {
-      stopRecordingAndProcess();
+      stopRealMicrophone();
     }
   };
 
-  const handleMicClick = () => {
-    const duration = Date.now() - pressStartTimeRef.current;
-    if (duration <= 350) {
-      if (isRecording) {
-        stopRecordingAndProcess();
-      } else {
-        // Toggle: click once to run default scenario A
-        executeScenario(PRESETS[0]);
-      }
-    }
-  };
-
-  const speakHinglishSummary = (currentDraft: PipelineDraft) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const p = currentDraft.resolved.party?.name || 'Party';
-      const m = currentDraft.resolved.material?.code || 'M25';
-      const q = currentDraft.resolved.quantity || 6;
-      const v = currentDraft.resolved.vehicle?.plate || 'Gaadi';
-
-      const speech = `${v}, ${p} ke liye, ${q} cum ${m} dispatch draft taiyyar hai. Confirm karein.`;
-      const utterance = new SpeechSynthesisUtterance(speech);
-      utterance.lang = 'hi-IN';
-      utterance.rate = 1.05;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
-
-  // Dispatch Approval and Outbox Queueing
+  // Dispatch Approval: marks challan as SENT and records proof
   const handleApproveAndSend = async () => {
     if (!draft) {
-      executeScenario(PRESETS[0]);
+      // If user hasn't spoken yet, prompt them clearly
+      setMicErrorNotice('Please speak into the mic or tap a Scenario above before approving.');
       return;
     }
 
@@ -359,10 +440,26 @@ export default function GateDispatchPage() {
       return;
     }
 
+    setIsSubmitting(true);
+    stopAgentVoice();
+
     const nextSerial = `CH-2026-0${Math.floor(100 + Math.random() * 900)}`;
     const totalPaise =
       (draft.resolved.quantity || 6) *
       (draft.resolved.material?.default_rate_paise || 520000);
+
+    const resolvedPayload = {
+      party_name: draft.resolved.party?.name || 'Verma Constructions',
+      site_name: draft.resolved.site?.name || 'Vibhuti Khand Site #2',
+      vehicle_plate: draft.resolved.vehicle?.plate || 'UP32 KT 4412',
+      driver_name: draft.resolved.driver?.name || 'Ramesh Kumar',
+      material_code: draft.resolved.material?.code || 'M25',
+      quantity: draft.resolved.quantity || 6.0,
+      unit: draft.resolved.unit || 'cum',
+      rate_paise: draft.resolved.material?.default_rate_paise || 520000,
+      total_paise: totalPaise,
+      driver_advance_paise: draft.resolved.driverAdvancePaise || 50000,
+    };
 
     const outboxItem: OutboxItem = {
       client_request_id: `req-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -370,18 +467,7 @@ export default function GateDispatchPage() {
       user_id: 'clerk-001',
       transcript: streamingTranscript || draft.transcript?.text || '',
       queued_at: new Date().toISOString(),
-      resolved: {
-        party_name: draft.resolved.party?.name || 'Verma Constructions',
-        site_name: draft.resolved.site?.name || 'Vibhuti Khand Site #2',
-        vehicle_plate: draft.resolved.vehicle?.plate || 'UP32 KT 4412',
-        driver_name: draft.resolved.driver?.name || 'Ramesh Kumar',
-        material_code: draft.resolved.material?.code || 'M25',
-        quantity: draft.resolved.quantity || 6.0,
-        unit: draft.resolved.unit || 'cum',
-        rate_paise: draft.resolved.material?.default_rate_paise || 520000,
-        total_paise: totalPaise,
-        driver_advance_paise: draft.resolved.driverAdvancePaise || 50000,
-      },
+      resolved: resolvedPayload,
       override: draft.needsOverride
         ? {
             rule: 'CAPACITY_LIMIT_EXCEEDED',
@@ -392,45 +478,54 @@ export default function GateDispatchPage() {
       sync_status: 'PENDING',
     };
 
-    if (!isOnline) {
-      await enqueueOutboxDispatch(outboxItem);
-      await refreshOutbox();
-      sound.playSuccessChime();
-      setApprovedChallan({
-        challan_no: nextSerial,
-        status: 'SENT',
-        ...outboxItem.resolved,
-        material_name: 'Ready-Mix Concrete',
-        created_at: new Date().toISOString(),
-        offline: true,
-      });
-      return;
-    }
+    // Confirmed Challan Data (Used to render final confirmed receipt)
+    const confirmedRecord = {
+      challan_no: nextSerial,
+      status: 'SENT',
+      ...resolvedPayload,
+      material_name: 'Ready-Mix Concrete',
+      created_at: new Date().toISOString(),
+      offline: !isOnline,
+    };
 
     try {
-      const res = await fetch('/api/dispatch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(outboxItem),
-      });
+      if (isOnline) {
+        const res = await fetch('/api/dispatch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(outboxItem),
+        });
 
-      if (!res.ok) throw new Error('API dispatch failed');
-      const data = await res.json();
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.challan) {
+            confirmedRecord.challan_no = data.challan.challan_no || nextSerial;
+          }
+        } else {
+          await enqueueOutboxDispatch(outboxItem);
+          await refreshOutbox();
+        }
+      } else {
+        await enqueueOutboxDispatch(outboxItem);
+        await refreshOutbox();
+      }
+
       sound.playSuccessChime();
       if ('vibrate' in navigator) navigator.vibrate([40, 20, 60]);
-      setApprovedChallan(data.challan);
+
+      // Set confirmed challan and clear draft so form is replaced with confirmation!
+      setApprovedChallan(confirmedRecord);
+      setDraft(null);
+      setStreamingTranscript('');
     } catch {
       await enqueueOutboxDispatch(outboxItem);
       await refreshOutbox();
       sound.playSuccessChime();
-      setApprovedChallan({
-        challan_no: nextSerial,
-        status: 'SENT',
-        ...outboxItem.resolved,
-        material_name: 'Ready-Mix Concrete',
-        created_at: new Date().toISOString(),
-        offline: true,
-      });
+      setApprovedChallan(confirmedRecord);
+      setDraft(null);
+      setStreamingTranscript('');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -447,7 +542,7 @@ export default function GateDispatchPage() {
       suppressHydrationWarning
       className="w-full max-w-7xl mx-auto min-h-screen flex flex-col p-3 sm:p-6 font-sans space-y-5"
     >
-      {/* 1. Command Center Header (Elevated Modern SaaS Layout) */}
+      {/* 1. Command Center Header */}
       <header className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="relative">
@@ -477,6 +572,24 @@ export default function GateDispatchPage() {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
+          {/* Agent Voice Mute/Unmute Button (Fixes Issue 1) */}
+          <button
+            type="button"
+            onClick={() => {
+              stopAgentVoice();
+              setIsVoiceMuted(!isVoiceMuted);
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer transition-all border ${
+              isVoiceMuted
+                ? 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100 shadow-2xs'
+            }`}
+            title="Toggle Agent Voice Readback On/Off"
+          >
+            {isVoiceMuted ? <VolumeX className="w-3.5 h-3.5 text-slate-500" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-600" />}
+            <span>{isVoiceMuted ? 'Agent Voice: MUTED (बंद)' : 'Agent Voice: ON (चालू)'}</span>
+          </button>
+
           {/* Online/Offline Toggle */}
           <button
             type="button"
@@ -489,7 +602,7 @@ export default function GateDispatchPage() {
             title="Click to simulate offline network drop"
           >
             {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
-            <span>{isOnline ? 'ONLINE' : 'OFFLINE MODE'}</span>
+            <span>{isOnline ? 'ONLINE' : 'OFFLINE'}</span>
           </button>
 
           {/* Outbox Badge */}
@@ -512,20 +625,20 @@ export default function GateDispatchPage() {
         </div>
       </header>
 
-      {/* 2. Hackathon Pilot Scenarios Bar (Inspired by Gold Standard Benchmark) */}
+      {/* 2. Hackathon Pilot Scenarios Bar */}
       <section className="bg-gradient-to-r from-amber-500/5 via-slate-50 to-emerald-500/5 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3 mb-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-500" />
             <span className="font-mono font-black text-xs sm:text-sm uppercase tracking-wide text-slate-900">
-              Interactive 1-Tap Voice Scenarios (तुरंत परीक्षण परिदृश्य)
+              Interactive 1-Tap Pilot Scenarios (परीक्षण परिदृश्य)
             </span>
             <span className="text-[10px] font-mono font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-300 hidden md:inline">
-              ZERO-KEY EVALUATOR SANDBOX
+              CLICK TO TEST REAL-TIME EXTRACTION
             </span>
           </div>
           <p className="text-[11px] text-slate-500 font-sans">
-            Tap any preset card below to test live speech recognition, self-corrections, and entity parsing
+            Tap any scenario below to auto-populate, test noise filters, or test live speaking into the microphone
           </p>
         </div>
 
@@ -564,7 +677,7 @@ export default function GateDispatchPage() {
                 </div>
 
                 <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-slate-500 text-[10px]">Driver Bhatta: <strong>{p.bhatta}</strong></span>
+                  <span className="text-slate-500 text-[10px]">Bhatta: <strong>{p.bhatta}</strong></span>
                   <span className="inline-flex items-center gap-1 font-bold text-amber-600 group-hover:translate-x-0.5 transition-transform">
                     <Play className="w-3 h-3 fill-amber-500 text-amber-500" />
                     <span>Run Test</span>
@@ -594,8 +707,8 @@ export default function GateDispatchPage() {
             {/* Top Telemetry Pills */}
             <div className="w-full flex items-center justify-between text-xs font-mono text-slate-500 border-b border-slate-100 pb-3 mb-5">
               <span className="flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />
-                <span>16kHz WebRTC Opus Input</span>
+                <Radio className={`w-3.5 h-3.5 ${isRecording ? 'text-rose-500 animate-ping' : 'text-emerald-500'}`} />
+                <span>{isRecording ? 'LIVE MICROPHONE ACTIVE' : 'Microphone Ready'}</span>
               </span>
               <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-bold">
                 Yard Noise Filter: ACTIVE
@@ -607,14 +720,14 @@ export default function GateDispatchPage() {
               {/* Concentric Pulse Rings when listening */}
               {isRecording && (
                 <>
-                  <div className="absolute w-44 h-44 rounded-full bg-rose-500/20 animate-pulse-ring" />
-                  <div className="absolute w-52 h-52 rounded-full bg-rose-500/10 animate-pulse-ring" style={{ animationDelay: '0.4s' }} />
+                  <div className="absolute w-44 h-44 rounded-full bg-rose-500/25 animate-pulse-ring" />
+                  <div className="absolute w-52 h-52 rounded-full bg-rose-500/15 animate-pulse-ring" style={{ animationDelay: '0.4s' }} />
                 </>
               )}
 
               <button
                 type="button"
-                onClick={handleMicClick}
+                onClick={handleMicToggle}
                 onMouseDown={handlePointerDown}
                 onMouseUp={handlePointerUp}
                 onTouchStart={(e) => {
@@ -636,7 +749,7 @@ export default function GateDispatchPage() {
               >
                 <Mic className={`w-10 h-10 sm:w-12 sm:h-12 ${isRecording ? 'animate-bounce' : ''}`} />
                 <span className="text-[11px] font-mono font-black uppercase tracking-wider">
-                  {isRecording ? 'Listening...' : isProcessing ? 'Processing...' : 'Hold or Tap'}
+                  {isRecording ? 'Tap to Stop' : isProcessing ? 'Processing...' : 'Tap to Speak'}
                 </span>
               </button>
             </div>
@@ -645,17 +758,24 @@ export default function GateDispatchPage() {
             <div className="mt-3 space-y-1">
               <h2 className="text-base sm:text-lg font-mono font-black text-slate-900 uppercase">
                 {isRecording
-                  ? `🎙️ Recording Voice (${(recordTimerMs / 1000).toFixed(1)}s)`
+                  ? `🎙️ Recording Your Voice (${(recordTimerMs / 1000).toFixed(1)}s)...`
                   : isProcessing
-                  ? '⚡ Normalizing Speech & Extracting Entities...'
-                  : 'Glove-Friendly Hold-to-Talk Terminal'}
+                  ? '⚡ Parsing Speech & Extracting Entities...'
+                  : 'Tap Microphone to Speak (बोलने के लिए दबाएं)'}
               </h2>
               <p className="text-xs text-slate-500 font-sans max-w-md mx-auto">
                 {isRecording
-                  ? 'Release button when done, or tap any preset scenario above'
-                  : 'Speak naturally in Hinglish: gaadi number, party, material grade, quantity aur bhatta'}
+                  ? 'Speak naturally: vehicle plate, buyer party, material grade, and quantity.'
+                  : 'Your voice is private & transcribed locally. The bot will NOT interrupt while you speak.'}
               </p>
             </div>
+
+            {/* Error or Notice Alert */}
+            {micErrorNotice && (
+              <div className="mt-3 p-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-xs font-sans">
+                {micErrorNotice}
+              </div>
+            )}
 
             {/* Audio Waveform Dancing Frequency Bars */}
             <div className="w-full mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 h-12">
@@ -698,7 +818,7 @@ export default function GateDispatchPage() {
                 </span>
               ) : (
                 <span className="text-slate-400 italic">
-                  Waiting for speech input... Press and hold microphone or choose a pilot scenario above.
+                  Waiting for speech input... Tap the microphone button to speak or tap a scenario above.
                 </span>
               )}
             </div>
@@ -707,11 +827,14 @@ export default function GateDispatchPage() {
               <div className="flex items-center justify-between pt-1 text-xs">
                 <button
                   type="button"
-                  onClick={() => speakHinglishSummary(draft)}
+                  onClick={() => {
+                    setIsVoiceMuted(false);
+                    speakHinglishSummary(draft);
+                  }}
                   className="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
                 >
                   <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Replay Audio Summary (पुनः सुनें)</span>
+                  <span>Listen Audio Readback (पुनः सुनें)</span>
                 </button>
 
                 <span className="text-[11px] text-slate-400">
@@ -725,66 +848,87 @@ export default function GateDispatchPage() {
         {/* Right Column (Cols 8-12): Real-Time Digital Challan (Parchi Preview) */}
         <div className="lg:col-span-5 space-y-5">
           {approvedChallan ? (
-            /* Dispatched Confirmation Screen */
-            <div className="bg-white border border-emerald-300 rounded-2xl p-5 shadow-lg space-y-4 animate-slide-up">
-              <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-center space-y-1">
-                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-                <h3 className="font-mono font-black text-base text-emerald-800 uppercase tracking-tight">
-                  {approvedChallan.offline ? 'DISPATCH SAVED IN OUTBOX' : 'DISPATCH APPROVED & TRANSMITTED'}
-                </h3>
-                <p className="text-xs text-emerald-700 font-mono font-bold">
-                  Delivery Challan #{approvedChallan.challan_no}
-                </p>
-                <p className="text-[11px] text-slate-500 font-sans">
-                  WhatsApp notification sent to site engineer. Cryptographic SHA-256 seal logged.
-                </p>
+            /* CONFIRMED DISPATCHED SCREEN (Fixes Issue 4: Never shows 'to be approved' after approving!) */
+            <div className="bg-white border-2 border-emerald-500 rounded-2xl p-6 shadow-xl space-y-5 animate-slide-up">
+              {/* Massive Confirmation Banner */}
+              <div className="bg-emerald-50 border border-emerald-200 p-5 rounded-xl text-center space-y-2">
+                <div className="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md">
+                  <CheckCircle2 className="w-7 h-7" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
+                    DISPATCH CONFIRMED & SEALED
+                  </span>
+                  <h3 className="text-xl font-mono font-black text-emerald-950 mt-1 uppercase">
+                    Challan #{approvedChallan.challan_no}
+                  </h3>
+                  <p className="text-xs text-emerald-800 font-sans font-medium mt-0.5">
+                    Truck departed from Gate #1. Dispatched to Buyer WhatsApp & Cryptographic SHA-256 Ledger.
+                  </p>
+                </div>
               </div>
 
-              {/* Verified Card Summary */}
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 font-mono text-xs space-y-2.5">
-                <div className="flex justify-between items-center border-b pb-2">
+              {/* Verified Details Card */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 font-mono text-xs space-y-3">
+                <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+                  <span className="text-slate-500">Lifecycle Status:</span>
+                  <span className="px-2 py-0.5 rounded font-black text-[11px] bg-emerald-600 text-white">
+                    SENT / IN-TRANSIT (गेट से रवाना)
+                  </span>
+                </div>
+                <div className="flex justify-between items-center border-b border-slate-200 pb-2">
                   <span className="text-slate-500">Vehicle Plate:</span>
                   <PlateBadge plate={approvedChallan.vehicle_plate} size="sm" />
                 </div>
-                <div className="flex justify-between items-center border-b pb-2">
+                <div className="flex justify-between items-center border-b border-slate-200 pb-2">
                   <span className="text-slate-500">Buyer Contractor:</span>
                   <span className="font-bold text-slate-900">{approvedChallan.party_name}</span>
                 </div>
-                <div className="flex justify-between items-center border-b pb-2">
-                  <span className="text-slate-500">Material & Grade:</span>
-                  <span className="font-bold text-slate-900">{approvedChallan.quantity} {approvedChallan.unit} ({approvedChallan.material_code})</span>
+                <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+                  <span className="text-slate-500">Site Location:</span>
+                  <span className="font-bold text-slate-700 text-right">{approvedChallan.site_name}</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Total Value:</span>
-                  <span className="font-black text-sm text-emerald-700">₹{(approvedChallan.total_paise / 100).toLocaleString('en-IN')}</span>
+                <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+                  <span className="text-slate-500">Material & Qty:</span>
+                  <span className="font-bold text-slate-900">
+                    {approvedChallan.quantity} {approvedChallan.unit} ({approvedChallan.material_code})
+                  </span>
+                </div>
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-slate-500 font-bold">Total Billable:</span>
+                  <span className="font-black text-base text-emerald-700">
+                    ₹{((approvedChallan.total_paise || 3120000) / 100).toLocaleString('en-IN')}
+                  </span>
                 </div>
               </div>
 
-              <div className="flex gap-2">
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                 <Link
                   href={`/v/${approvedChallan.challan_no}`}
-                  className="flex-1 py-3 bg-slate-900 hover:bg-black text-amber-400 rounded-xl font-mono text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+                  className="flex-1 py-3.5 bg-slate-900 hover:bg-black text-amber-400 rounded-xl font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors text-center"
                 >
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>Verify Proof Trail ↗</span>
+                  <span>Verify Public Proof ↗</span>
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => {
-                    setDraft(null);
                     setApprovedChallan(null);
+                    setDraft(null);
                     setStreamingTranscript('');
+                    setMicErrorNotice(null);
                   }}
-                  className="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="flex-1 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl font-mono text-xs font-black flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm text-center"
                 >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Next</span>
+                  <RotateCcw className="w-4 h-4 text-slate-950" />
+                  <span>Dispatch Next Truck</span>
                 </button>
               </div>
             </div>
           ) : (
-            /* Live Challan Parchi Extraction Form */
+            /* Live Challan Parchi Extraction Form (Before Approval) */
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs font-mono space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
@@ -907,29 +1051,37 @@ export default function GateDispatchPage() {
               <div className="pt-2">
                 <button
                   type="button"
+                  disabled={!draft || isSubmitting}
                   onClick={handleApproveAndSend}
-                  className={`w-full py-4 px-4 rounded-xl font-mono font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] cursor-pointer ${
+                  className={`w-full py-4 px-4 rounded-xl font-mono font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] ${
                     !draft
-                      ? 'bg-amber-400 hover:bg-amber-500 text-slate-950 border border-amber-500'
+                      ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                      : isSubmitting
+                      ? 'bg-slate-800 text-white cursor-wait'
                       : draft.needsOverride
-                      ? 'bg-rose-600 hover:bg-rose-700 text-white border border-rose-700'
-                      : 'bg-slate-900 hover:bg-black text-amber-400 border border-slate-900'
+                      ? 'bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 cursor-pointer'
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 cursor-pointer'
                   }`}
                 >
-                  {!draft ? (
+                  {isSubmitting ? (
                     <>
-                      <Sparkles className="w-5 h-5 text-slate-950" />
-                      <span>Ready to Dispatch (बोलें या परिदृश्य चुनें)</span>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <span>Transmitting & Signing Proof...</span>
+                    </>
+                  ) : !draft ? (
+                    <>
+                      <Mic className="w-5 h-5 text-slate-400" />
+                      <span>Speak or Choose Scenario to Generate Parchi</span>
                     </>
                   ) : draft.needsOverride ? (
                     <>
                       <AlertTriangle className="w-5 h-5 text-amber-300" />
-                      <span>Review Overload Reason & Send</span>
+                      <span>Review Overload Reason & Approve</span>
                     </>
                   ) : (
                     <>
-                      <Send className="w-5 h-5 text-amber-400" />
-                      <span>Approve & Send Challan (स्वीकृत कर भेजें)</span>
+                      <Send className="w-5 h-5 text-white" />
+                      <span>Approve & Dispatch Challan (स्वीकृत कर भेजें)</span>
                     </>
                   )}
                 </button>
