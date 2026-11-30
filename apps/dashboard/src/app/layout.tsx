@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { HackathonBanner } from '@pramaan/ui';
 
 export const metadata: Metadata = {
   title: 'Pramaan Yard Dashboard | प्रमाण यार्ड डैशबोर्ड',
@@ -28,6 +29,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased min-h-screen bg-[#F8F9FA] text-[#111315]">
+        <HackathonBanner currentApp="dashboard" />
         {children}
       </body>
     </html>

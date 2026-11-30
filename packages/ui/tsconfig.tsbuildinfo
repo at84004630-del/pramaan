@@ -1,1 +1,0 @@
-{"root":["./src/index.ts","./src/components/challancard.tsx","./src/components/chippicker.tsx","./src/components/daytape.tsx","./src/components/fieldrow.tsx","./src/components/languagetoggle.tsx","./src/components/platebadge.tsx","./src/components/statusstamp.tsx","./src/components/waveform.tsx","./src/tokens/colors.ts"],"version":"5.9.3"}

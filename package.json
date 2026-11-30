@@ -4,6 +4,7 @@
   "private": true,
   "description": "Voice-to-challan and proof-of-delivery product for Indian building-material yards",
   "scripts": {
+    "dev": "pnpm --parallel --filter gate-pwa --filter dashboard dev",
     "dev:gate": "pnpm --filter gate-pwa dev",
     "dev:dashboard": "pnpm --filter dashboard dev",
     "build": "pnpm --filter @pramaan/db build && pnpm --filter @pramaan/pipeline build && pnpm --filter @pramaan/ui build && pnpm --filter gate-pwa build && pnpm --filter dashboard build",

@@ -4,6 +4,11 @@
 [![CI](https://github.com/pramaan/pramaan/actions/workflows/ci.yml/badge.svg)](https://github.com/pramaan/pramaan/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Demo Mode: 0 Keys Needed](https://img.shields.io/badge/Demo_Mode-Zero_Paid_Keys-059669.svg)](https://github.com/pramaan/pramaan)
+[![Hackathon: Scaler x Wispr Flow](https://img.shields.io/badge/Scaler_%C3%97_Wispr_Flow-India_Runs_on_Voice-FBBF24?logo=soundcharts&logoColor=black)](HACKATHON_SUBMISSION.md)
+
+> 🚀 **Built for the Scaler × Wispr Flow "India Runs on Voice" National Hackathon**  
+> **Track:** MSME, Small Business, Field Workers & Everyday Access  
+> **Judges & Evaluators:** Please refer to the complete submission manifesto and 1-click evaluation guide in [HACKATHON_SUBMISSION.md](HACKATHON_SUBMISSION.md).
 
 ---
 
