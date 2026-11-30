@@ -60,6 +60,139 @@ export class MockDatabase {
     LUCKNOW_VEHICLES.forEach((v) => this.vehicles.set(v.id, { ...v }));
     LUCKNOW_MATERIALS.forEach((m) => this.materials.set(m.id, { ...m }));
     LUCKNOW_CONSENTS.forEach((c) => this.consents.set(c.id, { ...c }));
+
+    this.seedDemoChallans();
+  }
+
+  private seedDemoChallans() {
+    const clerkId = LUCKNOW_USERS[0].id;
+    const yardId = LUCKNOW_YARD.id;
+
+    // 1. CONFIRMED Challan
+    const ch1 = this.createChallan(clerkId, yardId, {
+      challan_no: 'CH-2026-0001',
+      party_id: 'e0000000-0000-0000-0000-000000000001',
+      site_id: 'f0000000-0000-0000-0000-000000000001',
+      vehicle_id: '10000000-0000-0000-0000-000000000001',
+      driver_id: 'd0000000-0000-0000-0000-000000000001',
+      total_paise: 3120000,
+      client_request_id: 'seed-req-001',
+      lines: [
+        {
+          material_id: '20000000-0000-0000-0000-000000000002',
+          qty: 6.0,
+          unit: 'cum',
+          rate_paise: 520000,
+          amount_paise: 3120000,
+        },
+      ],
+    });
+    this.appendEvent(clerkId, yardId, ch1.id, {
+      event_type: 'DISPATCH_AUDIO',
+      payload: { transcript: 'UP32 KT 4412 Verma Constructions 6 cum M25', duration_ms: 10200 },
+      actor: { id: clerkId, role: 'CLERK', name: 'Ram Ashray' },
+    });
+    this.appendEvent(clerkId, yardId, ch1.id, {
+      event_type: 'SENT',
+      payload: { channel: 'WHATSAPP' },
+      actor: { role: 'SYSTEM' },
+    });
+    this.appendEvent(clerkId, yardId, ch1.id, {
+      event_type: 'DRIVER_PHOTO',
+      payload: { note: 'Site unload photo verified' },
+      geo: { lat: 26.8654, lng: 80.9981, accuracy_m: 5 },
+      actor: { role: 'DRIVER', name: 'Ramesh Kumar' },
+    });
+    this.appendEvent(clerkId, yardId, ch1.id, {
+      event_type: 'BUYER_TAP',
+      payload: { action: 'CONFIRMED' },
+      actor: { role: 'BUYER', name: 'Er. Alok Verma' },
+    });
+
+    // 2. AUTO_CONFIRMED Challan
+    const ch2 = this.createChallan(clerkId, yardId, {
+      challan_no: 'CH-2026-0002',
+      party_id: 'e0000000-0000-0000-0000-000000000001',
+      site_id: 'f0000000-0000-0000-0000-000000000002',
+      vehicle_id: '10000000-0000-0000-0000-000000000001',
+      driver_id: 'd0000000-0000-0000-0000-000000000001',
+      total_paise: 3120000,
+      client_request_id: 'seed-req-002',
+      lines: [
+        {
+          material_id: '20000000-0000-0000-0000-000000000002',
+          qty: 6.0,
+          unit: 'cum',
+          rate_paise: 520000,
+          amount_paise: 3120000,
+        },
+      ],
+    });
+    this.appendEvent(clerkId, yardId, ch2.id, {
+      event_type: 'SENT',
+      payload: { channel: 'WHATSAPP' },
+      actor: { role: 'SYSTEM' },
+    });
+    this.appendEvent(clerkId, yardId, ch2.id, {
+      event_type: 'AUTO_CONFIRM',
+      payload: { rule: 'PARTY_4H_WINDOW_ELAPSED' },
+      actor: { role: 'SYSTEM' },
+    });
+
+    // 3. SENT / In-transit Challan
+    const ch3 = this.createChallan(clerkId, yardId, {
+      challan_no: 'CH-2026-0003',
+      party_id: 'e0000000-0000-0000-0000-000000000002',
+      site_id: 'f0000000-0000-0000-0000-000000000003',
+      vehicle_id: '10000000-0000-0000-0000-000000000002',
+      driver_id: 'd0000000-0000-0000-0000-000000000002',
+      total_paise: 3080000,
+      client_request_id: 'seed-req-003',
+      lines: [
+        {
+          material_id: '20000000-0000-0000-0000-000000000003',
+          qty: 5.5,
+          unit: 'cum',
+          rate_paise: 560000,
+          amount_paise: 3080000,
+        },
+      ],
+    });
+    this.appendEvent(clerkId, yardId, ch3.id, {
+      event_type: 'SENT',
+      payload: { channel: 'WHATSAPP' },
+      actor: { role: 'SYSTEM' },
+    });
+
+    // 4. DISPUTED Challan
+    const ch4 = this.createChallan(clerkId, yardId, {
+      challan_no: 'CH-2026-0004',
+      party_id: 'e0000000-0000-0000-0000-000000000002',
+      site_id: 'f0000000-0000-0000-0000-000000000003',
+      vehicle_id: '10000000-0000-0000-0000-000000000002',
+      driver_id: 'd0000000-0000-0000-0000-000000000002',
+      total_paise: 3080000,
+      client_request_id: 'seed-req-004',
+      lines: [
+        {
+          material_id: '20000000-0000-0000-0000-000000000003',
+          qty: 5.5,
+          unit: 'cum',
+          rate_paise: 560000,
+          amount_paise: 3080000,
+        },
+      ],
+    });
+    this.appendEvent(clerkId, yardId, ch4.id, {
+      event_type: 'SENT',
+      payload: { channel: 'WHATSAPP' },
+      actor: { role: 'SYSTEM' },
+    });
+    this.appendEvent(clerkId, yardId, ch4.id, {
+      event_type: 'DISPUTE',
+      payload: { reason: '0.5 cum slump loss claimed' },
+      actor: { role: 'BUYER', name: 'Er. Rajesh Pandey' },
+    });
   }
 
   // --- RLS Context Helpers ---
