@@ -8,6 +8,7 @@ export interface HackathonBannerProps {
 
 export function HackathonBanner({ currentApp = 'gate' }: HackathonBannerProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const dashboardBase = process.env.NEXT_PUBLIC_DASHBOARD_URL || 'http://localhost:3001';
 
   return (
     <aside
@@ -33,7 +34,7 @@ export function HackathonBanner({ currentApp = 'gate' }: HackathonBannerProps) {
           {!collapsed && (
             <div className="flex items-center gap-1 flex-wrap text-[11px]">
               <a
-                href="http://localhost:3000"
+                href="/"
                 className={`px-2 py-0.5 rounded transition-colors ${
                   currentApp === 'gate'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
@@ -45,7 +46,7 @@ export function HackathonBanner({ currentApp = 'gate' }: HackathonBannerProps) {
               </a>
 
               <a
-                href="http://localhost:3001"
+                href={dashboardBase}
                 className={`px-2 py-0.5 rounded transition-colors ${
                   currentApp === 'dashboard'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
@@ -57,7 +58,7 @@ export function HackathonBanner({ currentApp = 'gate' }: HackathonBannerProps) {
               </a>
 
               <a
-                href="http://localhost:3001/replay"
+                href={`${dashboardBase}/replay`}
                 className={`px-2 py-0.5 rounded transition-colors ${
                   currentApp === 'replay'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
@@ -69,7 +70,7 @@ export function HackathonBanner({ currentApp = 'gate' }: HackathonBannerProps) {
               </a>
 
               <a
-                href="http://localhost:3001/buyer-simulator"
+                href={`${dashboardBase}/buyer-simulator`}
                 className={`px-2 py-0.5 rounded transition-colors ${
                   currentApp === 'buyer-simulator'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
@@ -81,7 +82,7 @@ export function HackathonBanner({ currentApp = 'gate' }: HackathonBannerProps) {
               </a>
 
               <a
-                href="http://localhost:3000/v/CH-2026-0001"
+                href="/v/CH-2026-0001"
                 className={`px-2 py-0.5 rounded transition-colors ${
                   currentApp === 'proof'
                     ? 'bg-[#FBBF24] text-[#111315] font-black'
