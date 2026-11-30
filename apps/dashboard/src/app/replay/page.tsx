@@ -14,6 +14,9 @@ import {
   Clock,
   MapPin,
   ChevronRight,
+  ExternalLink,
+  Lock,
+  Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import { PlateBadge, StatusStamp, ChallanCard, Waveform } from '@pramaan/ui';
@@ -22,38 +25,46 @@ const STAGES = [
   {
     step: 1,
     id: 'gate',
-    title: '1. Yard Gate Voice Dispatch',
+    title: '1. Yard Voice Dispatch',
     titleHi: 'गेट पर आवाज से डिस्पैच',
     icon: Mic,
     color: '#FBBF24',
-    description: 'Clerk speaks Hinglish for 10s. Voice normalized, entities extracted, live parchi preview populated.',
+    badge: 'STAGE 1: GATE CLERK',
+    description:
+      'Clerk holds button and speaks naturally in Hinglish for 10s. Deterministic engine normalizes speech, handles self-correction (M20 ➔ M25), and populates live delivery challan.',
   },
   {
     step: 2,
     id: 'whatsapp',
-    title: '2. WhatsApp to Buyer',
+    title: '2. WhatsApp Delivery',
     titleHi: 'खरीदार को व्हाट्सएप',
     icon: Smartphone,
     color: '#00A884',
-    description: 'Interactive delivery challan card delivered to site engineer without any app install.',
+    badge: 'STAGE 2: SITE ENGINEER',
+    description:
+      'Zero-install delivery challan sent directly to site engineer on WhatsApp with 1-tap Confirm / Dispute interactive buttons.',
   },
   {
     step: 3,
     id: 'driver',
-    title: '3. Driver Site Unload Photo (GPS)',
+    title: '3. Driver GPS Unload',
     titleHi: 'ड्राइवर द्वारा साइट अनलोड फोटो (जीपीएस)',
     icon: Camera,
     color: '#2563EB',
-    description: 'Driver opens link, captures pouring photo, browser locks tamper-proof GPS coordinates.',
+    badge: 'STAGE 3: DRIVER PROOF',
+    description:
+      'Driver opens mobile link, snaps unloading pour photo, and browser locks tamper-proof GPS coordinates against the buyer site.',
   },
   {
     step: 4,
     id: 'verified',
-    title: '4. Cryptographic Proof & Settlement',
+    title: '4. Cryptographic Proof',
     titleHi: 'सत्यापित डिजिटल प्रमाण',
     icon: ShieldCheck,
     color: '#059669',
-    description: 'Buyer confirms delivery with 1 tap. SHA-256 hash chain sealed. Money-at-risk cleared.',
+    badge: 'STAGE 4: AUDIT LEDGER',
+    description:
+      'Buyer confirms receipt. Lifecycle is sealed in an append-only SHA-256 hash-chained ledger. Money at risk is settled.',
   },
 ];
 
@@ -72,7 +83,7 @@ export default function DispatchReplayPage() {
           }
           return prev + 1;
         });
-      }, 3500); // 3.5s per stage in auto-play
+      }, 4000); // 4.0s per stage in auto-play
     }
     return () => {
       if (interval) clearInterval(interval);
@@ -80,40 +91,43 @@ export default function DispatchReplayPage() {
   }, [isPlaying]);
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] text-[#111315] p-3 sm:p-6 font-sans">
-      {/* Top Header */}
-      <div className="max-w-4xl mx-auto flex items-center justify-between border-b-2 border-[#111315] pb-3 mb-6">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold hover:underline"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Dashboard</span>
-        </Link>
-        <div className="text-center">
-          <h1 className="text-lg sm:text-xl font-mono font-black uppercase">
-            PRAMAAN DISPATCH REPLAY (प्रमाण रीप्ले)
-          </h1>
-          <div className="text-xs text-[#48525B] font-mono">
-            Scrubbable 4-Stage Proof-of-Delivery Lifecycle
+    <div className="min-h-screen bg-[#F0F2F5] text-[#111315] p-3 sm:p-6 font-sans">
+      <div className="max-w-5xl mx-auto space-y-4">
+        {/* Navigation Bar */}
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#111315] hover:text-[#059669] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Yard Command Center</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono bg-[#2563EB] text-white px-2.5 py-0.5 rounded font-bold shadow-xs">
+              SCRUBBABLE DEMO TIMELINE
+            </span>
           </div>
         </div>
-        <span className="text-xs font-mono bg-[#111315] text-[#FBBF24] px-2.5 py-1 rounded font-bold">
-          STAGE {currentStep}/4
-        </span>
-      </div>
 
-      {/* Scrubbable Timeline Controls */}
-      <div className="max-w-4xl mx-auto bg-white border-2 border-[#111315] p-4 rounded-sm shadow-md mb-6 font-mono">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2">
+        {/* Presentation Header */}
+        <div className="bg-white border-2 border-[#111315] p-4 rounded-sm shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-lg sm:text-2xl font-mono font-black uppercase text-[#111315]">
+              PRAMAAN DISPATCH REPLAY (प्रमाण रीप्ले)
+            </h1>
+            <div className="text-xs text-[#48525B] font-mono mt-0.5">
+              4-Stage Proof-of-Delivery Lifecycle • Lucknow Pilot Demo Presentation
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 font-mono">
             <button
               type="button"
               onClick={() => setIsPlaying(!isPlaying)}
-              className="p-2 bg-[#111315] text-[#FBBF24] rounded cursor-pointer hover:bg-black transition-all flex items-center gap-1.5 text-xs font-bold"
+              className="px-3.5 py-2 bg-[#111315] hover:bg-black text-[#FBBF24] rounded cursor-pointer transition-all flex items-center gap-1.5 text-xs font-black shadow-sm"
             >
               {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              <span>{isPlaying ? 'Pause' : 'Auto Play'}</span>
+              <span>{isPlaying ? 'PAUSE SCRUBBER' : 'AUTO PLAY TIMELINE'}</span>
             </button>
 
             <button
@@ -128,202 +142,225 @@ export default function DispatchReplayPage() {
               <RotateCcw className="w-4 h-4" />
             </button>
           </div>
-
-          <div className="text-xs font-bold text-[#48525B]">
-            Drag or click stage markers to scrub timeline
-          </div>
         </div>
 
-        {/* 4 Interactive Stage Markers */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {STAGES.map((s) => {
-            const Icon = s.icon;
-            const isActive = currentStep === s.step;
-            const isCompleted = currentStep > s.step;
+        {/* 4 Stage Interactive Stepper */}
+        <div className="bg-white border-2 border-[#111315] p-3 sm:p-4 rounded-sm shadow-sm font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {STAGES.map((s) => {
+              const Icon = s.icon;
+              const isActive = currentStep === s.step;
+              const isCompleted = currentStep > s.step;
 
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentStep(s.step);
-                }}
-                className={`p-3 rounded border-2 text-left transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-[#111315] text-white border-[#111315] shadow-lg scale-[1.02]'
-                    : isCompleted
-                    ? 'bg-[#059669]/10 text-[#065F46] border-[#059669]'
-                    : 'bg-gray-50 text-[#48525B] border-gray-200 hover:border-gray-400'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <Icon className="w-4 h-4" />
-                  <span className="text-[10px] font-bold">
-                    {isCompleted ? '✓ DONE' : isActive ? '● ACTIVE' : 'PENDING'}
-                  </span>
-                </div>
-                <div className="font-bold text-xs truncate">{s.title.split('.')[1]}</div>
-                <div className="text-[10px] opacity-75 truncate">{s.titleHi}</div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Main Interactive Stage Stage View */}
-      <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-        {/* Left: Active Stage Details & Explanation */}
-        <div className="bg-white border-2 border-[#111315] rounded-sm p-5 shadow space-y-4">
-          <div className="border-b pb-3">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#D97706] font-bold">
-              CURRENT STAGE
-            </span>
-            <h2 className="text-xl font-mono font-black text-[#111315] mt-0.5">
-              {STAGES[currentStep - 1].title}
-            </h2>
-            <p className="text-xs text-[#48525B] font-sans mt-1">
-              {STAGES[currentStep - 1].description}
-            </p>
-          </div>
-
-          {/* Dynamic Stage Details */}
-          {currentStep === 1 && (
-            <div className="space-y-3 font-mono text-xs">
-              <div className="p-3 bg-[#111315] text-white rounded">
-                <span className="text-[10px] text-[#FBBF24] uppercase block mb-1">
-                  Audio Dispatch Capture (16kHz Opus):
-                </span>
-                <Waveform durationMs={10400} filterActive={true} />
-                <div className="mt-2 text-xs text-gray-200 font-sans">
-                  "Haan, gaadi UP 32 KT 4412, M20... nahi sorry M25 concrete, 6 cubic meter, Verma
-                  Constructions ki Vibhuti Khand site bhej rahe hain, driver Ramesh ko 500 bhatta diya."
-                </div>
-              </div>
-
-              <div className="p-3 bg-gray-50 border rounded space-y-1">
-                <div className="text-[#059669] font-bold">✓ Self-Correction: M20 replaced by M25</div>
-                <div className="text-[#059669] font-bold">✓ Plate Snapped: UP32 KT 4412</div>
-                <div className="text-[#059669] font-bold">✓ Bhatta Advance: ₹500 recorded</div>
-              </div>
-            </div>
-          )}
-
-          {currentStep === 2 && (
-            <div className="space-y-3 font-mono text-xs">
-              <div className="p-3 bg-[#005C4B] text-white rounded space-y-2">
-                <div className="flex justify-between items-center text-[10px] text-gray-300">
-                  <span>WhatsApp Business API</span>
-                  <span>10:42 AM</span>
-                </div>
-                <div className="font-bold">Delivery Challan #CH-2026-0001</div>
-                <div className="text-xs text-gray-200">
-                  Buyer: Verma Constructions <br />
-                  Vehicle: UP32 KT 4412 <br />
-                  Material: 6 cum M25 Grade <br />
-                  Total: ₹31,200
-                </div>
-                <div className="bg-[#00A884] p-1.5 rounded text-center font-bold text-xs">
-                  ✅ 1-Tap Confirmation Button Active
-                </div>
-              </div>
-            </div>
-          )}
-
-          {currentStep === 3 && (
-            <div className="space-y-3 font-mono text-xs">
-              <div className="p-3 bg-white border-2 rounded space-y-2">
-                <div className="flex justify-between items-center font-bold text-[#4338CA]">
-                  <span>DRIVER PHOTO CAPTURED</span>
-                  <span className="text-xs">GPS LOCKED</span>
-                </div>
-                <div className="h-44 bg-gray-800 text-gray-300 rounded flex flex-col items-center justify-center gap-2">
-                  <Camera className="w-8 h-8 text-white" />
-                  <span className="text-xs">Unloading Pouring Photo #00452</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs text-[#059669] font-bold">
-                  <MapPin className="w-4 h-4" />
-                  <span>Geofence: 26.8654°N, 80.9981°E (Tower B, Cyber Heights, Vibhuti Khand)</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {currentStep === 4 && (
-            <div className="space-y-3 font-mono text-xs">
-              <div className="p-4 bg-[#059669]/10 border-2 border-[#059669] text-[#065F46] rounded space-y-2">
-                <div className="flex items-center gap-2 text-base font-black">
-                  <CheckCircle2 className="w-5 h-5 text-[#059669]" />
-                  <span>TAMPER-PROOF VERIFIED</span>
-                </div>
-                <p className="text-xs font-sans text-[#1F2428]">
-                  Buyer confirmed via WhatsApp. Driver unloading photo and GPS locked into append-only
-                  SHA-256 chain. Money-at-risk cleared into verified receivables.
-                </p>
-                <div className="text-[10px] text-gray-500 truncate pt-1 border-t">
-                  Root Hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Step Navigators */}
-          <div className="flex justify-between pt-2 border-t font-mono text-xs">
-            <button
-              type="button"
-              disabled={currentStep === 1}
-              onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
-              className={`px-3 py-1.5 rounded border ${
-                currentStep === 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gray-100 cursor-pointer'
-              }`}
-            >
-              ← Previous Stage
-            </button>
-
-            <button
-              type="button"
-              disabled={currentStep === 4}
-              onClick={() => setCurrentStep((prev) => Math.min(4, prev + 1))}
-              className={`px-3 py-1.5 rounded font-bold ${
-                currentStep === 4
-                  ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                  : 'bg-[#111315] text-[#FBBF24] hover:bg-black cursor-pointer'
-              }`}
-            >
-              Next Stage →
-            </button>
-          </div>
-        </div>
-
-        {/* Right: Live Challan Parchi Card Projection */}
-        <div>
-          <ChallanCard
-            challanNo="CH-2026-0001"
-            status={
-              currentStep === 1
-                ? 'DRAFT'
-                : currentStep === 2 || currentStep === 3
-                ? 'SENT'
-                : 'CONFIRMED'
-            }
-            dateStr={new Date().toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setCurrentStep(s.step);
+                  }}
+                  className={`p-3 rounded border-2 text-left transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#111315] text-[#FBBF24] border-[#111315] shadow-md scale-[1.02]'
+                      : isCompleted
+                      ? 'bg-[#059669]/10 text-[#065F46] border-[#059669]'
+                      : 'bg-gray-50 text-[#48525B] border-gray-200 hover:border-black'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[10px] font-bold">
+                      {isCompleted ? '✓ DONE' : isActive ? '● ACTIVE' : 'PENDING'}
+                    </span>
+                  </div>
+                  <div className="font-bold text-xs truncate">{s.title}</div>
+                  <div className="text-[10px] opacity-80 truncate">{s.titleHi}</div>
+                </button>
+              );
             })}
-            partyName="Verma Constructions"
-            siteName="Vibhuti Khand"
-            vehiclePlate="UP32 KT 4412"
-            driverName="Ramesh Kumar"
-            materialCode="M25"
-            materialName="Ready-Mix Concrete M25 Grade"
-            quantity={6}
-            unit="cum"
-            ratePaise={520000}
-            totalPaise={3120000}
-            driverAdvancePaise={50000}
-            latestHash="e3b0c44298fc1c149afbf4c8996fb924"
-          />
+          </div>
+        </div>
+
+        {/* Stage Content Grid: Left Stage Details, Right Live Artifact Preview */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left Column (Cols 1-6): Stage Intelligence & Breakdown */}
+          <div className="lg:col-span-6 bg-white border-2 border-[#111315] p-5 rounded-sm shadow-sm space-y-4 font-mono">
+            <div className="border-b pb-3">
+              <span className="text-[10px] uppercase tracking-widest text-[#059669] font-black">
+                {STAGES[currentStep - 1].badge}
+              </span>
+              <h2 className="text-xl font-mono font-black text-[#111315] mt-0.5">
+                {STAGES[currentStep - 1].title}
+              </h2>
+              <p className="text-xs text-[#48525B] font-sans mt-1 leading-relaxed">
+                {STAGES[currentStep - 1].description}
+              </p>
+            </div>
+
+            {/* Stage 1 Breakdown */}
+            {currentStep === 1 && (
+              <div className="space-y-3 text-xs">
+                <div className="p-3 bg-[#0D1117] text-white rounded space-y-2">
+                  <div className="text-[10px] text-[#FBBF24] uppercase font-bold">
+                    Spoken Hinglish Dispatch (10.4s):
+                  </div>
+                  <Waveform durationMs={10400} filterActive={true} />
+                  <div className="text-xs text-gray-200 font-sans p-2 bg-black/40 rounded border border-white/10">
+                    "Haan, gaadi UP 32 KT 4412, M20... nahi sorry M25 concrete, 6 cubic meter, Verma
+                    Constructions ki Vibhuti Khand site bhej rahe hain, driver Ramesh ko 500 bhatta diya."
+                  </div>
+                </div>
+
+                <div className="p-3 bg-[#D1FAE5] border border-[#059669] text-[#065F46] rounded space-y-1">
+                  <div className="font-bold">✓ Self-Correction: M20 replaced by M25 (Concrete)</div>
+                  <div className="font-bold">✓ Plate Snapping: UP32 KT 4412 (Registered Transit Mixer)</div>
+                  <div className="font-bold">✓ Driver Bhatta: ₹500 cash advance ledgered</div>
+                </div>
+              </div>
+            )}
+
+            {/* Stage 2 Breakdown */}
+            {currentStep === 2 && (
+              <div className="space-y-3 text-xs">
+                <div className="p-3 bg-[#E8F5E9] border border-[#2E7D32] text-[#1B5E20] rounded space-y-1">
+                  <div className="font-bold">✓ WhatsApp Business API Dispatch Event</div>
+                  <div>Recipient: Er. Vikas Verma (+91 98765 00001)</div>
+                  <div>Delivery Status: Interactive Card with Quick Confirm Action</div>
+                </div>
+
+                <div className="p-3 bg-gray-50 border rounded text-xs font-sans text-[#4B5563]">
+                  Pramaan eliminates the need for contractors to install an app. Site engineers approve directly on WhatsApp via a secure one-tap webhook.
+                </div>
+              </div>
+            )}
+
+            {/* Stage 3 Breakdown */}
+            {currentStep === 3 && (
+              <div className="space-y-3 text-xs">
+                <div className="p-3 bg-[#EEF2FF] border border-[#4338CA] text-[#312E81] rounded space-y-1">
+                  <div className="font-bold">✓ GPS-Locked Geofence Capture</div>
+                  <div>Latitude / Longitude: 26.8654° N, 80.9981° E</div>
+                  <div>Accuracy Radius: 5 meters (Vibhuti Khand Site #2)</div>
+                  <div>Timestamp: 09:42 AM IST</div>
+                </div>
+
+                <div className="p-3 bg-gray-50 border rounded text-xs font-sans text-[#4B5563]">
+                  The transit mixer driver cannot submit a delivery photo without matching site geofence bounds, preventing unauthorized dump claims.
+                </div>
+              </div>
+            )}
+
+            {/* Stage 4 Breakdown */}
+            {currentStep === 4 && (
+              <div className="space-y-3 text-xs">
+                <div className="p-3 bg-[#D1FAE5] border border-[#059669] text-[#065F46] rounded space-y-1">
+                  <div className="font-bold">✓ Cryptographic Ledger Sealed</div>
+                  <div>Event Sequence: DISPATCH ➔ SENT ➔ DRIVER_PHOTO ➔ BUYER_TAP</div>
+                  <div>Hash Intact: e3b0c44... ➔ 8f4343... ➔ a7c51d... ➔ 3a4921...</div>
+                  <div>Money at Risk: ₹0 (Settled on Owner Dashboard)</div>
+                </div>
+
+                <div className="p-3 bg-gray-50 border rounded text-xs font-sans text-[#4B5563]">
+                  DB trigger completely blocks modifications. The delivery is now legally fortified under Rule 55 of CGST Rules, 2017.
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column (Cols 7-12): Dynamic Live Visual Artifact */}
+          <div className="lg:col-span-6 bg-white border-2 border-[#111315] p-5 rounded-sm shadow-sm space-y-3 font-mono">
+            <div className="flex justify-between items-center border-b pb-2">
+              <span className="font-black text-xs uppercase text-[#111315]">
+                Stage {currentStep} Artifact Output
+              </span>
+              <span className="text-[10px] text-gray-500 font-bold">Rule 55 CGST</span>
+            </div>
+
+            {currentStep === 1 && (
+              <ChallanCard
+                challanNo="CH-2026-0001"
+                status="DRAFT"
+                dateStr="30 Nov 2026"
+                partyName="Verma Constructions"
+                siteName="Vibhuti Khand Site #2"
+                vehiclePlate="UP32 KT 4412"
+                driverName="Ramesh Kumar"
+                materialCode="M25"
+                materialName="Ready-Mix Concrete"
+                quantity={6.0}
+                unit="cum"
+                ratePaise={520000}
+                totalPaise={3120000}
+                driverAdvancePaise={50000}
+              />
+            )}
+
+            {currentStep === 2 && (
+              <div className="bg-[#EFEAE2] p-3 rounded-lg border shadow-inner space-y-2 font-sans text-xs">
+                <div className="bg-white p-3 rounded-lg shadow-sm space-y-2 border">
+                  <div className="flex justify-between font-bold text-sm text-[#008069]">
+                    <span>Pramaan Delivery Challan</span>
+                    <span className="font-mono text-xs">#CH-2026-0001</span>
+                  </div>
+                  <div className="space-y-1 text-gray-800">
+                    <div>Buyer: <strong>Verma Constructions</strong></div>
+                    <div>Site: Vibhuti Khand Site #2</div>
+                    <div>Item: 6 cum Ready-Mix Concrete (M25)</div>
+                    <div>Total: ₹31,200</div>
+                  </div>
+                  <div className="pt-2 flex gap-2">
+                    <button className="flex-1 py-1.5 bg-[#008069] text-white rounded font-bold text-xs">
+                      Confirm Delivery
+                    </button>
+                    <button className="flex-1 py-1.5 bg-white border border-red-500 text-red-600 rounded font-bold text-xs">
+                      Dispute
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentStep === 3 && (
+              <div className="space-y-3 text-xs">
+                <div className="h-56 bg-gray-900 rounded-sm relative flex flex-col items-center justify-center p-4 text-white overflow-hidden border">
+                  <Camera className="w-10 h-10 text-gray-400 mb-2" />
+                  <div className="font-mono font-bold text-center">
+                    [SITE UNLOAD PHOTO CAPTURED]
+                  </div>
+                  <div className="text-[11px] text-gray-400 font-mono mt-1">
+                    Transit Mixer UP32 KT 4412 at Vibhuti Khand
+                  </div>
+                  <div className="absolute bottom-2 left-2 bg-black/80 px-2 py-1 rounded text-[10px] text-[#FBBF24] font-mono flex items-center gap-1">
+                    <MapPin className="w-3 h-3" />
+                    <span>26.8654° N, 80.9981° E • 5m accuracy</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentStep === 4 && (
+              <div className="p-4 bg-[#F8F9FA] border-2 border-[#059669] rounded-sm space-y-3 text-xs">
+                <div className="flex items-center gap-2 text-[#059669] font-bold">
+                  <ShieldCheck className="w-6 h-6" />
+                  <span className="text-sm">CRYPTOGRAPHIC PROOF CERTIFICATE</span>
+                </div>
+                <div className="space-y-1 text-gray-800">
+                  <div>Challan Serial: <strong>#CH-2026-0001</strong></div>
+                  <div>Final Status: <strong className="text-[#059669]">CONFIRMED (सत्यापित)</strong></div>
+                  <div>Proof Chain: 4 Events Verified (0 Broken Links)</div>
+                  <div>Tally Export: Ready for accounting synchronization</div>
+                </div>
+                <Link
+                  href="/v/CH-2026-0001"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#059669] font-bold hover:underline"
+                >
+                  <span>Open Public Verification Page</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
