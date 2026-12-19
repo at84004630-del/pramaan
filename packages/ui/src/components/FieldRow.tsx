@@ -49,11 +49,11 @@ export const FieldRow: React.FC<FieldRowProps> = ({
   };
 
   const stateStyles = {
-    empty: 'border-dashed border-[#D1D5DB] bg-[#F9FAFB] text-[#9CA3AF]',
-    filled: 'border-solid border-[#111315] bg-white text-[#111315]',
+    empty: 'border-dashed border-[#D1D5DB] dark:border-slate-700 bg-[#F9FAFB] dark:bg-slate-900/60 text-[#9CA3AF] dark:text-slate-400',
+    filled: 'border-solid border-[#111315] dark:border-emerald-500/50 bg-white dark:bg-slate-900/90 text-[#111315] dark:text-white',
     uncertain:
-      'border-dashed border-2 border-[#D97706] bg-[#FEF3C7]/40 text-[#92400E] font-medium',
-    error: 'border-solid border-2 border-[#DC2626] bg-[#FEE2E2]/50 text-[#991B1B]',
+      'border-dashed border-2 border-[#D97706] dark:border-amber-500 bg-[#FEF3C7]/40 dark:bg-amber-950/40 text-[#92400E] dark:text-amber-200 font-medium',
+    error: 'border-solid border-2 border-[#DC2626] dark:border-rose-500 bg-[#FEE2E2]/50 dark:bg-rose-950/40 text-[#991B1B] dark:text-rose-200',
   }[state];
 
   return (
@@ -67,7 +67,7 @@ export const FieldRow: React.FC<FieldRowProps> = ({
       title={onRespeak ? 'Long-press to re-speak this field' : undefined}
     >
       <div className="flex items-center justify-between text-xs mb-1">
-        <span className="font-mono uppercase tracking-wider font-semibold text-[#48525B]">
+        <span className="font-mono uppercase tracking-wider font-semibold text-[#48525B] dark:text-slate-400">
           {label} {labelHi && <span className="font-sans font-normal opacity-80">({labelHi})</span>}
         </span>
 

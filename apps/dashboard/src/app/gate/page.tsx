@@ -1107,7 +1107,7 @@ export default function GateDispatchPage() {
 
                 {/* Driver Bhatta (Cash Advance) */}
                 {draft?.resolved.driverAdvancePaise !== undefined && (
-                  <div className="flex justify-between items-center bg-indigo-50 border border-indigo-200 p-2.5 rounded-xl text-xs font-mono text-indigo-900">
+                  <div className="flex justify-between items-center bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70 p-2.5 rounded-xl text-xs font-mono text-indigo-900 dark:text-indigo-200">
                     <span>Driver Bhatta (कैश एडवांस):</span>
                     <span className="font-bold text-sm">₹{draft.resolved.driverAdvancePaise / 100}</span>
                   </div>
@@ -1116,9 +1116,9 @@ export default function GateDispatchPage() {
 
               {/* Total Calculation Card */}
               {draft?.resolved.quantity && draft.resolved.material && (
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-500">Estimated Total Value:</span>
-                  <span className="text-base font-black text-slate-900">
+                <div className="p-3 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-between text-xs font-mono">
+                  <span className="text-slate-500 dark:text-slate-400">Estimated Total Value:</span>
+                  <span className="text-base font-black text-slate-900 dark:text-white">
                     ₹{((draft.resolved.quantity * (draft.resolved.material.default_rate_paise || 520000)) / 100).toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -1132,7 +1132,7 @@ export default function GateDispatchPage() {
                   onClick={handleApproveAndSend}
                   className={`w-full py-4 px-4 rounded-xl font-mono font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] ${
                     !draft
-                      ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                      ? 'bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700 cursor-not-allowed'
                       : isSubmitting
                       ? 'bg-slate-800 text-white cursor-wait'
                       : draft.needsOverride
