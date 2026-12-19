@@ -34,6 +34,7 @@ import {
   ChipPicker,
   LanguageToggle,
   SupportedLanguage,
+  useVoiceDispatchCapture,
 } from '@pramaan/ui';
 import {
   LUCKNOW_YARD_ID,
@@ -148,8 +149,7 @@ export default function GateDispatchPage() {
   const [lang, setLang] = useState<SupportedLanguage>('hi');
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [isVoiceMuted, setIsVoiceMuted] = useState<boolean>(true); // MUTED by default: agent NEVER talks over user!
-  const [isRecording, setIsRecording] = useState<boolean>(false);
-  const [recordTimerMs, setRecordTimerMs] = useState<number>(0);
+  const [isScenarioPlaying, setIsScenarioPlaying] = useState<boolean>(false);
   const [draft, setDraft] = useState<PipelineDraft | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -161,12 +161,11 @@ export default function GateDispatchPage() {
   const [overrideNotes, setOverrideNotes] = useState<string>('');
   const [activeScenario, setActiveScenario] = useState<PresetScenario | null>(null);
   const [streamingTranscript, setStreamingTranscript] = useState<string>('');
-  const [micStatusNotice, setMicStatusNotice] = useState<string | null>(null);
+  const [manualNotice, setManualNotice] = useState<string | null>(null);
 
-  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const streamTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const recognitionRef = useRef<any>(null);
-  const userSpokenTextRef = useRef<string>('');
+  const liveExtractionTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const transcriptTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Silence any speech synthesis immediately
   const stopAgentVoice = () => {
@@ -174,6 +173,52 @@ export default function GateDispatchPage() {
       window.speechSynthesis.cancel();
     }
   };
+
+  const runLiveExtraction = (text: string, delayMs = 180) => {
+    if (liveExtractionTimerRef.current) clearTimeout(liveExtractionTimerRef.current);
+    if (!text.trim()) {
+      setDraft(null);
+      return;
+    }
+    liveExtractionTimerRef.current = setTimeout(async () => {
+      try {
+        const liveDraft = await processDispatchVoice(YARD_CONTEXT, { directTranscript: text });
+        setDraft(liveDraft);
+      } catch {}
+    }, delayMs);
+  };
+
+  const voiceCapture = useVoiceDispatchCapture({
+    lang,
+    sttEndpoint: '',
+    onBeforeStart: () => {
+      stopAgentVoice();
+      if (streamTimerRef.current) {
+        clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
+      }
+      setIsScenarioPlaying(false);
+      setActiveScenario(null);
+      setDraft(null);
+      setApprovedChallan(null);
+      setStreamingTranscript('');
+      setManualNotice(null);
+    },
+    onTranscriptChange: (text) => {
+      setStreamingTranscript(text);
+      runLiveExtraction(text, 160);
+    },
+  });
+
+  const isRecording = voiceCapture.isRecording || isScenarioPlaying;
+  const recordTimerMs = voiceCapture.durationMs;
+  const micStatusNotice = voiceCapture.statusNotice || manualNotice;
+
+  useEffect(() => {
+    if (voiceCapture.speechStatus === 'error') {
+      transcriptTextareaRef.current?.focus();
+    }
+  }, [voiceCapture.speechStatus]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -188,12 +233,7 @@ export default function GateDispatchPage() {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       if (streamTimerRef.current) clearInterval(streamTimerRef.current);
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {}
-      }
+      if (liveExtractionTimerRef.current) clearTimeout(liveExtractionTimerRef.current);
       stopAgentVoice();
     };
   }, []);
@@ -248,18 +288,21 @@ export default function GateDispatchPage() {
   // Run a preset scenario (Only triggered when clicking preset cards, NOT by mic!)
   const executeScenario = async (scenario: PresetScenario) => {
     stopAgentVoice();
+    if (voiceCapture.isRecording) {
+      await voiceCapture.stopCapture();
+    }
     sound.playBeep();
     if ('vibrate' in navigator) navigator.vibrate(40);
 
     setActiveScenario(scenario);
-    setIsRecording(true);
-    setRecordTimerMs(0);
+    setIsScenarioPlaying(true);
     setDraft(null);
     setApprovedChallan(null);
-    setMicStatusNotice(null);
+    setManualNotice(null);
+    voiceCapture.resetTranscript('');
 
     streamScenarioText(scenario.transcript, async () => {
-      setIsRecording(false);
+      setIsScenarioPlaying(false);
       setIsProcessing(true);
       sound.playChirp();
 
@@ -286,107 +329,41 @@ export default function GateDispatchPage() {
     });
   };
 
-  // REAL LIVE MICROPHONE: Listens to the USER, does NOT auto-populate presets!
-  const startUserMicrophone = () => {
-    stopAgentVoice(); // Instantly mute agent voice so bot NEVER speaks over user!
-    sound.playBeep();
+  // REAL LIVE MICROPHONE: Uses shared Web Speech + live RMS telemetry
+  const startUserMicrophone = async () => {
     if ('vibrate' in navigator) navigator.vibrate(50);
-
-    setIsRecording(true);
-    setRecordTimerMs(0);
-    setDraft(null);
-    setApprovedChallan(null);
-    setActiveScenario(null); // Clear any preset scenario
-    setStreamingTranscript('');
-    userSpokenTextRef.current = '';
-    setMicStatusNotice('Listening to your microphone... Speak now (गाड़ी नंबर, खरीदार, मात्रा बोलिए)');
-
-    timerIntervalRef.current = setInterval(() => {
-      setRecordTimerMs((prev) => prev + 100);
-    }, 100);
-
-    const SpeechRecognition =
-      (typeof window !== 'undefined' &&
-        ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)) ||
-      null;
-
-    if (SpeechRecognition) {
-      try {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
-
-        recognition.onresult = (event: any) => {
-          let currentSpoken = '';
-          for (let i = 0; i < event.results.length; ++i) {
-            currentSpoken += event.results[i][0].transcript + ' ';
-          }
-          currentSpoken = currentSpoken.trim();
-          if (currentSpoken) {
-            userSpokenTextRef.current = currentSpoken;
-            setStreamingTranscript(currentSpoken);
-          }
-        };
-
-        recognition.onerror = (event: any) => {
-          console.warn('SpeechRecognition error:', event.error);
-          if (event.error === 'not-allowed') {
-            setMicStatusNotice('Microphone blocked by browser. Enable mic permissions or test using Scenario presets.');
-          }
-        };
-
-        recognitionRef.current = recognition;
-        recognition.start();
-      } catch (err) {
-        console.warn('SpeechRecognition start error:', err);
-      }
-    } else {
-      setMicStatusNotice('Browser SpeechRecognition not supported in this browser. Please test using Scenario presets above.');
-    }
+    await voiceCapture.startCapture();
   };
 
   const stopUserMicrophone = async () => {
-    if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current);
-      timerIntervalRef.current = null;
-    }
-
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {}
-      recognitionRef.current = null;
-    }
-
     sound.playChirp();
     if ('vibrate' in navigator) navigator.vibrate([30, 30]);
-    setIsRecording(false);
 
-    const capturedText = userSpokenTextRef.current.trim() || streamingTranscript.trim();
+    const result = await voiceCapture.stopCapture();
+    const capturedText = result.transcript.trim() || streamingTranscript.trim();
 
     if (!capturedText) {
-      setMicStatusNotice('No voice detected. Please speak into your microphone or tap a preset scenario below.');
+      transcriptTextareaRef.current?.focus();
       return;
     }
 
-    setMicStatusNotice(null);
+    setManualNotice(null);
     setIsProcessing(true);
 
     try {
-      const result = await processDispatchVoice(YARD_CONTEXT, {
+      const parsed = await processDispatchVoice(YARD_CONTEXT, {
         directTranscript: capturedText,
       });
 
-      setDraft(result);
+      setDraft(parsed);
 
-      if (result.needsOverride) {
+      if (parsed.needsOverride) {
         sound.playErrorBuzz();
       } else {
         sound.playSuccessChime();
       }
 
-      speakHinglishSummary(result);
+      speakHinglishSummary(parsed);
     } catch (e: any) {
       console.error(e);
       sound.playErrorBuzz();
@@ -396,17 +373,25 @@ export default function GateDispatchPage() {
   };
 
   const handleMicButtonClick = () => {
-    if (isRecording) {
-      stopUserMicrophone();
-    } else {
-      startUserMicrophone();
+    if (voiceCapture.isRecording) {
+      void stopUserMicrophone();
+    } else if (!isScenarioPlaying) {
+      void startUserMicrophone();
     }
+  };
+
+  const handleTranscriptTextChange = (value: string) => {
+    setActiveScenario(null);
+    setManualNotice(null);
+    setStreamingTranscript(value);
+    voiceCapture.setManualTranscript(value);
+    runLiveExtraction(value, 160);
   };
 
   // Dispatch Approval: marks challan as SENT and records proof
   const handleApproveAndSend = async () => {
     if (!draft) {
-      setMicStatusNotice('Please speak into the mic or tap a Scenario above to create a draft first.');
+      setManualNotice('Please speak into the mic, type below, or tap a Scenario above to create a draft first.');
       return;
     }
 
@@ -741,24 +726,31 @@ export default function GateDispatchPage() {
               </div>
             )}
 
-            {/* Audio Waveform Dancing Frequency Bars */}
+            {/* Audio Waveform Real-Time Frequency Bars */}
             <div className="w-full mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 h-12">
-              {[...Array(24)].map((_, i) => (
-                <div
-                  key={i}
-                  className={`w-1.5 rounded-full transition-all duration-150 ${
-                    isRecording
-                      ? 'bg-rose-500 animate-bar-2'
-                      : isProcessing
-                      ? 'bg-amber-500 animate-bar-1'
-                      : 'bg-slate-200 h-2'
-                  }`}
-                  style={{
-                    animationDelay: `${(i % 5) * 0.1}s`,
-                    height: isRecording ? `${Math.max(6, (Math.sin(i) + 1.2) * 16)}px` : undefined,
-                  }}
-                />
-              ))}
+              {voiceCapture.audioLevels.map((level, i) => {
+                const barHeightPx = voiceCapture.isRecording
+                  ? Math.max(6, Math.round(level * 34))
+                  : undefined;
+                return (
+                  <div
+                    key={i}
+                    className={`w-1.5 rounded-full transition-all duration-75 ${
+                      voiceCapture.isRecording
+                        ? voiceCapture.hasAudioSignal
+                          ? 'bg-emerald-500'
+                          : 'bg-rose-500'
+                        : isScenarioPlaying || isProcessing
+                        ? 'bg-amber-500 animate-bar-1'
+                        : 'bg-slate-200 h-2'
+                    }`}
+                    style={{
+                      animationDelay: `${(i % 5) * 0.1}s`,
+                      height: barHeightPx !== undefined ? `${barHeightPx}px` : undefined,
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
 
@@ -770,24 +762,18 @@ export default function GateDispatchPage() {
                 Live Spoken Transcript (ऑडियो प्रतिलेख)
               </span>
               <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                100% Normalized Hinglish
+                Auto-Extracts Live
               </span>
             </div>
 
-            <div className="min-h-16 p-3.5 bg-slate-50 rounded-xl border border-slate-200 font-sans text-sm text-slate-800 leading-relaxed">
-              {streamingTranscript ? (
-                <span>
-                  "{streamingTranscript}"
-                  {isRecording && <span className="inline-block w-2 h-4 ml-1 bg-amber-500 animate-pulse" />}
-                </span>
-              ) : draft?.transcript?.text ? (
-                <span>"{draft.transcript.text}"</span>
-              ) : (
-                <span className="text-slate-400 italic">
-                  Waiting for speech input... Tap the microphone button above to speak or tap a scenario card.
-                </span>
-              )}
-            </div>
+            <textarea
+              ref={transcriptTextareaRef}
+              rows={3}
+              value={streamingTranscript}
+              onChange={(e) => handleTranscriptTextChange(e.target.value)}
+              placeholder="Speak into mic above, press Win + H (Windows Voice Typing), or type — e.g. 'Gaadi UP 32 KT 4412 M25 6 cum Verma Constructions Ramesh 500 bhatta'"
+              className="w-full p-3.5 bg-slate-50 rounded-xl border border-slate-200 font-sans text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400 resize-y"
+            />
 
             {draft && (
               <div className="flex items-center justify-between pt-1 text-xs">
@@ -883,7 +869,8 @@ export default function GateDispatchPage() {
                     setApprovedChallan(null);
                     setDraft(null);
                     setStreamingTranscript('');
-                    setMicStatusNotice(null);
+                    setManualNotice(null);
+                    voiceCapture.resetTranscript('');
                   }}
                   className="flex-1 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl font-mono text-xs font-black flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm text-center"
                 >

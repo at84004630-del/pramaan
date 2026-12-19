@@ -9,3 +9,4 @@ export * from './components/Waveform.js';
 export * from './components/DayTape.js';
 export * from './components/LanguageToggle.js';
 export * from './components/HackathonBanner.js';
+export * from './hooks/useVoiceDispatchCapture.js';

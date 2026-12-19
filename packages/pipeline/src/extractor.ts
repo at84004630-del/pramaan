@@ -39,16 +39,16 @@ export class RuleBasedExtractor implements ExtractionProvider {
 
     // 6. Extract Material & Grade (supports M25, M 25, एम 25, एम पच्चीस, M30, M20, concrete, saria, 12mm tmt)
     let rawMaterial: string | undefined;
-    const concreteMatch = /\b(?:M|एम)\s*(10|15|20|25|30|35|40)\b/i.exec(cleanedText);
+    const concreteMatch = /(?:^|[\s,.;:!?])(?:M|एम)\s*(10|15|20|25|30|35|40)(?=$|[\s,.;:!?])/i.exec(cleanedText);
     if (concreteMatch) {
       rawMaterial = `M${concreteMatch[1]}`;
-    } else if (/\b(?:M25|एम\s*25|एम\s*२५|पच्चीस)\b/i.test(cleanedText)) {
+    } else if (/(?:M25|एम\s*25|एम\s*२५|पच्चीस)/i.test(cleanedText)) {
       rawMaterial = 'M25';
-    } else if (/\b(?:M20|एम\s*20|एम\s*२०|बीस)\b/i.test(cleanedText)) {
+    } else if (/(?:M20|एम\s*20|एम\s*२०|बीस)/i.test(cleanedText)) {
       rawMaterial = 'M20';
-    } else if (/\b(?:M30|एम\s*30|एम\s*३०|तीस)\b/i.test(cleanedText)) {
+    } else if (/(?:M30|एम\s*30|एम\s*३०|तीस)/i.test(cleanedText)) {
       rawMaterial = 'M30';
-    } else if (/\b(?:concrete|कंक्रीट|कंकरीट|रेडीमिक्स)\b/i.test(cleanedText)) {
+    } else if (/(?:concrete|कंक्रीट|कंकरीट|रेडीमिक्स)/i.test(cleanedText)) {
       rawMaterial = 'M25'; // Standard default grade
     } else if (/12\s*mm|tmt|steel|saria|rebar|सरिया|स्टील/i.test(cleanedText)) {
       rawMaterial = '12MM_TMT';
@@ -59,11 +59,11 @@ export class RuleBasedExtractor implements ExtractionProvider {
     let rawUnit: string | undefined;
 
     // Matches "6 cum", "6 cubic meter", "6 क्यूबिक", "5.5 cum", "10 ton", "8 cum"
-    const qtyMatch = /(\d+(?:\.\d+)?)\s*(?:cum|cubic\s*meter|क्यूबिक|क्युबिक|घन\s*मीटर|m3|ton|tonne|mt)\b/i.exec(cleanedText);
+    const qtyMatch = /(\d+(?:\.\d+)?)\s*(?:cum|cubic\s*meter|क्यूबिक(?:\s*मीटर)?|क्युबिक(?:\s*मीटर)?|घन\s*मीटर|m3|ton|tonne|टन|mt)(?=$|[\s,.;:!?])/i.exec(cleanedText);
     if (qtyMatch) {
       rawQuantity = parseFloat(qtyMatch[1]);
       const u = qtyMatch[0].toLowerCase().trim();
-      rawUnit = (u.includes('ton') || u.includes('mt')) ? 'ton' : 'cum';
+      rawUnit = (u.includes('ton') || u.includes('mt') || u.includes('टन')) ? 'ton' : 'cum';
     } else {
       // Fallback: look for isolated quantity number if unit omitted (e.g. "6 bhej rahe", "6 daal do")
       const generalNum = /\b(\d+(?:\.\d+)?)\s*(?:cum|cubic|gadi|daal|par|bhej|ki|ka)?/i.exec(cleanedText);

@@ -31,6 +31,12 @@ describe('1. Indian Numerals & Spoken Number Normalizer', () => {
     expect(normalizeDevanagariDigits('५.५ cum')).toBe('5.5 cum');
     expect(normalizeDevanagariDigits('UP३२ KT ४४१२')).toBe('UP32 KT 4412');
   });
+
+  it('normalizes Devanagari spoken Hindi number words for Web Speech hi-IN transcripts', () => {
+    expect(normalizeIndianNumerals('साढ़े पांच क्यूबिक मीटर')).toContain('5.5 क्यूबिक मीटर');
+    expect(normalizeIndianNumerals('चार सौ भत्ता')).toContain('400 भत्ता');
+    expect(normalizeIndianNumerals('छह क्यूबिक मीटर')).toContain('6 क्यूबिक मीटर');
+  });
 });
 
 describe('2. Hindi Spoken Plate Snapping', () => {

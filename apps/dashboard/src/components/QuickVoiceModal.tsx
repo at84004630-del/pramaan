@@ -14,7 +14,7 @@ import {
   Send,
   Zap,
 } from 'lucide-react';
-import { PlateBadge } from '@pramaan/ui';
+import { PlateBadge, useVoiceDispatchCapture } from '@pramaan/ui';
 import {
   LUCKNOW_YARD_ID,
   LUCKNOW_VEHICLES,
@@ -72,129 +72,94 @@ export function QuickVoiceModal({
   onChallanCreated,
   currentChallanCount,
 }: QuickVoiceModalProps) {
-  const [isRecording, setIsRecording] = useState<boolean>(false);
   const [transcript, setTranscript] = useState<string>('');
   const [draft, setDraft] = useState<PipelineDraft | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const [timerMs, setTimerMs] = useState<number>(0);
+  const [manualNotice, setManualNotice] = useState<string | null>(null);
 
-  const recognitionRef = useRef<any>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const modalTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const extractDraftLive = (text: string, delayMs = 180) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!text.trim()) {
+      setDraft(null);
+      return;
+    }
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const liveDraft = await processDispatchVoice(YARD_CONTEXT, {
+          directTranscript: text,
+        });
+        setDraft(liveDraft);
+      } catch {}
+    }, delayMs);
+  };
+
+  const voiceCapture = useVoiceDispatchCapture({
+    lang: 'hi',
+    sttEndpoint: '/api/stt',
+    onTranscriptChange: (spoken) => {
+      setTranscript(spoken);
+      setManualNotice(null);
+      extractDraftLive(spoken, 160);
+    },
+  });
+
+  const isRecording = voiceCapture.isRecording;
+  const timerMs = voiceCapture.durationMs;
+  const statusNotice = voiceCapture.statusNotice || manualNotice;
+
+  const { startCapture, stopCapture, resetTranscript, setManualTranscript } = voiceCapture;
 
   useEffect(() => {
     if (!isOpen) {
-      stopMicrophone();
+      void stopCapture();
+      resetTranscript('');
       setTranscript('');
       setDraft(null);
-      setStatusNotice(null);
-      setTimerMs(0);
+      setManualNotice(null);
     } else {
-      // Auto-start mic when modal opens for true zero-click voice readiness
-      startMicrophone();
+      void startCapture();
     }
 
     return () => {
-      stopMicrophone();
+      void stopCapture();
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [isOpen]);
+  }, [isOpen, resetTranscript, startCapture, stopCapture]);
 
-  const startMicrophone = () => {
-    sound.playBeep();
-    if ('vibrate' in navigator) navigator.vibrate(50);
+  useEffect(() => {
+    if (voiceCapture.speechStatus === 'error' && isOpen) {
+      modalTextareaRef.current?.focus();
+    }
+  }, [voiceCapture.speechStatus, isOpen]);
 
-    setIsRecording(true);
-    setTimerMs(0);
-    setStatusNotice('🔴 Listening... Speak vehicle, party, grade & quantity in Hindi/English');
-
-    timerRef.current = setInterval(() => {
-      setTimerMs((prev) => prev + 100);
-    }, 100);
-
-    const SpeechRecognition =
-      (typeof window !== 'undefined' &&
-        ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)) ||
-      null;
-
-    if (SpeechRecognition) {
-      try {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = 'hi-IN'; // Recognizes Hindi, Hinglish, and English accents smoothly
-
-        recognition.onresult = (event: any) => {
-          let currentSpoken = '';
-          for (let i = 0; i < event.results.length; ++i) {
-            currentSpoken += event.results[i][0].transcript + ' ';
-          }
-          currentSpoken = currentSpoken.trim();
-
-          if (currentSpoken) {
-            setTranscript(currentSpoken);
-
-            // Real-time live extraction while user is speaking!
-            if (debounceRef.current) clearTimeout(debounceRef.current);
-            debounceRef.current = setTimeout(async () => {
-              try {
-                const liveDraft = await processDispatchVoice(YARD_CONTEXT, {
-                  directTranscript: currentSpoken,
-                });
-                setDraft(liveDraft);
-              } catch {}
-            }, 180);
-          }
-        };
-
-        recognition.onerror = (event: any) => {
-          console.warn('SpeechRecognition error:', event.error);
-          if (event.error === 'not-allowed') {
-            setStatusNotice('Microphone blocked. Please allow mic permission or click the quick voice chips below.');
-          }
-        };
-
-        recognitionRef.current = recognition;
-        recognition.start();
-      } catch (err) {
-        console.warn('SpeechRecognition start error:', err);
+  const handleToggleMic = async () => {
+    if (isRecording) {
+      const result = await stopCapture();
+      sound.playChirp();
+      const spoken = result.transcript.trim();
+      if (spoken) {
+        setTranscript(spoken);
+        extractDraftLive(spoken, 0);
+      } else {
+        modalTextareaRef.current?.focus();
       }
     } else {
-      setStatusNotice('Browser SpeechRecognition not supported. Use quick chips or type spoken text below.');
-    }
-  };
-
-  const stopMicrophone = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {}
-      recognitionRef.current = null;
-    }
-    setIsRecording(false);
-  };
-
-  const handleToggleMic = () => {
-    if (isRecording) {
-      stopMicrophone();
-      sound.playChirp();
-    } else {
-      startMicrophone();
+      setManualNotice(null);
+      await startCapture();
     }
   };
 
   const handleApplyChip = async (phrase: string) => {
-    stopMicrophone();
+    await stopCapture();
     sound.playBeep();
     setTranscript(phrase);
+    setManualTranscript(phrase);
     setIsProcessing(true);
-    setStatusNotice('Parsing spoken dispatch...');
+    setManualNotice('Parsing spoken dispatch...');
 
     try {
       const result = await processDispatchVoice(YARD_CONTEXT, {
@@ -202,7 +167,7 @@ export function QuickVoiceModal({
       });
       setDraft(result);
       sound.playSuccessChime();
-      setStatusNotice(null);
+      setManualNotice(null);
     } catch {
       sound.playErrorBuzz();
     } finally {
@@ -212,26 +177,20 @@ export function QuickVoiceModal({
 
   const handleDirectTextChange = (text: string) => {
     setTranscript(text);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(async () => {
-      if (!text.trim()) return;
-      try {
-        const liveDraft = await processDispatchVoice(YARD_CONTEXT, {
-          directTranscript: text,
-        });
-        setDraft(liveDraft);
-      } catch {}
-    }, 200);
+    setManualNotice(null);
+    setManualTranscript(text);
+    extractDraftLive(text, 180);
   };
 
   const handleConfirmAndCreate = async () => {
     if (!transcript.trim()) {
-      setStatusNotice('Please speak into the microphone or click a quick chip first.');
+      setManualNotice('Please speak into the microphone, dictate (Win + H), type below, or click a quick chip.');
+      modalTextareaRef.current?.focus();
       return;
     }
 
     setIsSubmitting(true);
-    stopMicrophone();
+    await stopCapture();
 
     const plate =
       draft?.resolved?.vehicle?.plate || draft?.raw?.rawPlate || 'UP32 MN 8810';
@@ -406,10 +365,11 @@ export function QuickVoiceModal({
             )}
           </div>
           <textarea
+            ref={modalTextareaRef}
             rows={2}
             value={transcript}
             onChange={(e) => handleDirectTextChange(e.target.value)}
-            placeholder="Live words will appear here as you speak, e.g. 'UP32 MN 8810 Shree Balaji 5.5 cum M30 400 bhatta'..."
+            placeholder="Speak into mic, press Win + H (Windows Voice Typing), or type e.g. 'UP32 MN 8810 Shree Balaji 5.5 cum M30 400 bhatta'..."
             className="w-full p-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-sans focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-slate-100 resize-none font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
           />
         </div>

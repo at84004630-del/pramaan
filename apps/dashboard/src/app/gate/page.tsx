@@ -26,6 +26,8 @@ import {
   Layers,
   ArrowRight,
   Loader2,
+  Copy,
+  Check,
 } from 'lucide-react';
 import {
   PlateBadge,
@@ -34,6 +36,7 @@ import {
   ChipPicker,
   LanguageToggle,
   SupportedLanguage,
+  useVoiceDispatchCapture,
 } from '@pramaan/ui';
 import {
   LUCKNOW_YARD_ID,
@@ -149,8 +152,7 @@ export default function GateDispatchPage() {
   const [lang, setLang] = useState<SupportedLanguage>('hi');
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [isVoiceMuted, setIsVoiceMuted] = useState<boolean>(true); // MUTED by default: agent NEVER talks over user!
-  const [isRecording, setIsRecording] = useState<boolean>(false);
-  const [recordTimerMs, setRecordTimerMs] = useState<number>(0);
+  const [isScenarioPlaying, setIsScenarioPlaying] = useState<boolean>(false);
   const [draft, setDraft] = useState<PipelineDraft | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -162,13 +164,12 @@ export default function GateDispatchPage() {
   const [overrideNotes, setOverrideNotes] = useState<string>('');
   const [activeScenario, setActiveScenario] = useState<PresetScenario | null>(null);
   const [streamingTranscript, setStreamingTranscript] = useState<string>('');
-  const [micStatusNotice, setMicStatusNotice] = useState<string | null>(null);
+  const [manualNotice, setManualNotice] = useState<string | null>(null);
+  const [copiedPageUrl, setCopiedPageUrl] = useState<boolean>(false);
 
-  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const streamTimerRef = useRef<NodeJS.Timeout | null>(null);
   const liveExtractionTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const recognitionRef = useRef<any>(null);
-  const userSpokenTextRef = useRef<string>('');
+  const transcriptTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Silence any speech synthesis immediately
   const stopAgentVoice = () => {
@@ -176,6 +177,52 @@ export default function GateDispatchPage() {
       window.speechSynthesis.cancel();
     }
   };
+
+  const runLiveExtraction = (text: string, delayMs = 180) => {
+    if (liveExtractionTimerRef.current) clearTimeout(liveExtractionTimerRef.current);
+    if (!text.trim()) {
+      setDraft(null);
+      return;
+    }
+    liveExtractionTimerRef.current = setTimeout(async () => {
+      try {
+        const liveDraft = await processDispatchVoice(YARD_CONTEXT, { directTranscript: text });
+        setDraft(liveDraft);
+      } catch {}
+    }, delayMs);
+  };
+
+  const voiceCapture = useVoiceDispatchCapture({
+    lang,
+    sttEndpoint: '/api/stt',
+    onBeforeStart: () => {
+      stopAgentVoice();
+      if (streamTimerRef.current) {
+        clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
+      }
+      setIsScenarioPlaying(false);
+      setActiveScenario(null);
+      setDraft(null);
+      setApprovedChallan(null);
+      setStreamingTranscript('');
+      setManualNotice(null);
+    },
+    onTranscriptChange: (text) => {
+      setStreamingTranscript(text);
+      runLiveExtraction(text, 160);
+    },
+  });
+
+  const isRecording = voiceCapture.isRecording || isScenarioPlaying;
+  const recordTimerMs = voiceCapture.durationMs;
+  const micStatusNotice = voiceCapture.statusNotice || manualNotice;
+
+  useEffect(() => {
+    if (voiceCapture.speechStatus === 'error') {
+      transcriptTextareaRef.current?.focus();
+    }
+  }, [voiceCapture.speechStatus]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -190,12 +237,7 @@ export default function GateDispatchPage() {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       if (streamTimerRef.current) clearInterval(streamTimerRef.current);
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {}
-      }
+      if (liveExtractionTimerRef.current) clearTimeout(liveExtractionTimerRef.current);
       stopAgentVoice();
     };
   }, []);
@@ -250,18 +292,21 @@ export default function GateDispatchPage() {
   // Run a preset scenario (Only triggered when clicking preset cards, NOT by mic!)
   const executeScenario = async (scenario: PresetScenario) => {
     stopAgentVoice();
+    if (voiceCapture.isRecording) {
+      await voiceCapture.stopCapture();
+    }
     sound.playBeep();
     if ('vibrate' in navigator) navigator.vibrate(40);
 
     setActiveScenario(scenario);
-    setIsRecording(true);
-    setRecordTimerMs(0);
+    setIsScenarioPlaying(true);
     setDraft(null);
     setApprovedChallan(null);
-    setMicStatusNotice(null);
+    setManualNotice(null);
+    voiceCapture.resetTranscript('');
 
     streamScenarioText(scenario.transcript, async () => {
-      setIsRecording(false);
+      setIsScenarioPlaying(false);
       setIsProcessing(true);
       sound.playChirp();
 
@@ -288,116 +333,41 @@ export default function GateDispatchPage() {
     });
   };
 
-  // REAL LIVE MICROPHONE: Listens to the USER, does NOT auto-populate presets!
-  const startUserMicrophone = () => {
-    stopAgentVoice(); // Instantly mute agent voice so bot NEVER speaks over user!
-    sound.playBeep();
+  // REAL LIVE MICROPHONE: Uses shared Web Speech + live RMS telemetry + server STT fallback
+  const startUserMicrophone = async () => {
     if ('vibrate' in navigator) navigator.vibrate(50);
-
-    setIsRecording(true);
-    setRecordTimerMs(0);
-    setDraft(null);
-    setApprovedChallan(null);
-    setActiveScenario(null); // Clear any preset scenario
-    setStreamingTranscript('');
-    userSpokenTextRef.current = '';
-    setMicStatusNotice('Listening to your microphone... Speak now (गाड़ी नंबर, खरीदार, मात्रा बोलिए)');
-
-    timerIntervalRef.current = setInterval(() => {
-      setRecordTimerMs((prev) => prev + 100);
-    }, 100);
-
-    const SpeechRecognition =
-      (typeof window !== 'undefined' &&
-        ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)) ||
-      null;
-
-    if (SpeechRecognition) {
-      try {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
-
-        recognition.onresult = (event: any) => {
-          let currentSpoken = '';
-          for (let i = 0; i < event.results.length; ++i) {
-            currentSpoken += event.results[i][0].transcript + ' ';
-          }
-          currentSpoken = currentSpoken.trim();
-          if (currentSpoken) {
-            userSpokenTextRef.current = currentSpoken;
-            setStreamingTranscript(currentSpoken);
-
-            // Real-time live extraction while user is speaking!
-            if (liveExtractionTimerRef.current) clearTimeout(liveExtractionTimerRef.current);
-            liveExtractionTimerRef.current = setTimeout(async () => {
-              try {
-                const liveDraft = await processDispatchVoice(YARD_CONTEXT, { directTranscript: currentSpoken });
-                setDraft(liveDraft);
-              } catch {}
-            }, 200);
-          }
-        };
-
-        recognition.onerror = (event: any) => {
-          console.warn('SpeechRecognition error:', event.error);
-          if (event.error === 'not-allowed') {
-            setMicStatusNotice('Microphone blocked by browser. Enable mic permissions or test using Scenario presets.');
-          }
-        };
-
-        recognitionRef.current = recognition;
-        recognition.start();
-      } catch (err) {
-        console.warn('SpeechRecognition start error:', err);
-      }
-    } else {
-      setMicStatusNotice('Browser SpeechRecognition not supported in this browser. Please test using Scenario presets above.');
-    }
+    await voiceCapture.startCapture();
   };
 
   const stopUserMicrophone = async () => {
-    if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current);
-      timerIntervalRef.current = null;
-    }
-
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {}
-      recognitionRef.current = null;
-    }
-
     sound.playChirp();
     if ('vibrate' in navigator) navigator.vibrate([30, 30]);
-    setIsRecording(false);
 
-    const capturedText = userSpokenTextRef.current.trim() || streamingTranscript.trim();
+    const result = await voiceCapture.stopCapture();
+    const capturedText = result.transcript.trim() || streamingTranscript.trim();
 
     if (!capturedText) {
-      setMicStatusNotice('No voice detected. Please speak into your microphone or tap a preset scenario below.');
+      transcriptTextareaRef.current?.focus();
       return;
     }
 
-    setMicStatusNotice(null);
+    setManualNotice(null);
     setIsProcessing(true);
 
     try {
-      const result = await processDispatchVoice(YARD_CONTEXT, {
+      const parsed = await processDispatchVoice(YARD_CONTEXT, {
         directTranscript: capturedText,
       });
 
-      setDraft(result);
+      setDraft(parsed);
 
-      if (result.needsOverride) {
+      if (parsed.needsOverride) {
         sound.playErrorBuzz();
       } else {
         sound.playSuccessChime();
       }
 
-      speakHinglishSummary(result);
+      speakHinglishSummary(parsed);
     } catch (e: any) {
       console.error(e);
       sound.playErrorBuzz();
@@ -407,17 +377,25 @@ export default function GateDispatchPage() {
   };
 
   const handleMicButtonClick = () => {
-    if (isRecording) {
-      stopUserMicrophone();
-    } else {
-      startUserMicrophone();
+    if (voiceCapture.isRecording) {
+      void stopUserMicrophone();
+    } else if (!isScenarioPlaying) {
+      void startUserMicrophone();
     }
+  };
+
+  const handleTranscriptTextChange = (value: string) => {
+    setActiveScenario(null);
+    setManualNotice(null);
+    setStreamingTranscript(value);
+    voiceCapture.setManualTranscript(value);
+    runLiveExtraction(value, 160);
   };
 
   // Dispatch Approval: marks challan as SENT and records proof
   const handleApproveAndSend = async () => {
     if (!draft) {
-      setMicStatusNotice('Please speak into the mic or tap a Scenario above to create a draft first.');
+      setManualNotice('Please speak into the mic, type below, or tap a Scenario above to create a draft first.');
       return;
     }
 
@@ -648,18 +626,18 @@ export default function GateDispatchPage() {
       </header>
 
       {/* 2. Interactive 1-Tap Pilot Scenarios Bar */}
-      <section className="bg-gradient-to-r from-amber-500/5 via-slate-50 to-emerald-500/5 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3 mb-3">
+      <section className="bg-gradient-to-r from-amber-500/5 via-slate-50 to-emerald-500/5 dark:from-[#111827] dark:via-[#111827] dark:to-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs transition-colors">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3 mb-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-500" />
-            <span className="font-mono font-black text-xs sm:text-sm uppercase tracking-wide text-slate-900">
+            <span className="font-mono font-black text-xs sm:text-sm uppercase tracking-wide text-slate-900 dark:text-slate-100">
               Interactive 1-Tap Pilot Scenarios (परीक्षण परिदृश्य)
             </span>
-            <span className="text-[10px] font-mono font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-300 hidden md:inline">
+            <span className="text-[10px] font-mono font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full border border-amber-300 dark:border-amber-700 hidden md:inline">
               TAP SCENARIO TO TEST PIPELINE
             </span>
           </div>
-          <p className="text-[11px] text-slate-500 font-sans">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-sans">
             Tap a card below to simulate speech, or tap the large yellow Microphone below to speak with your real voice
           </p>
         </div>
@@ -674,33 +652,33 @@ export default function GateDispatchPage() {
                 className={`group p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden active:scale-[0.98] ${
                   isSelected
                     ? 'bg-amber-500/10 border-amber-500 shadow-md ring-2 ring-amber-500/20'
-                    : 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-sm'
+                    : 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 hover:shadow-sm'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-1 mb-2">
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-slate-900 text-amber-400">
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-slate-900 dark:bg-slate-800 text-amber-400">
                       {p.tag}
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-slate-700">
+                    <span className="text-[11px] font-mono font-bold text-slate-700 dark:text-slate-300">
                       {p.badge}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug group-hover:text-amber-700 transition-colors">
+                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white leading-snug group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
                     {p.party}
                   </h3>
 
-                  <div className="text-[11px] text-slate-500 font-sans mt-0.5 flex items-center gap-1">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 font-sans mt-0.5 flex items-center gap-1">
                     <span>{p.plate}</span>
                     <span>•</span>
-                    <span className="font-medium text-slate-700">{p.grade} ({p.qty})</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-300">{p.grade} ({p.qty})</span>
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-slate-500 text-[10px]">Bhatta: <strong>{p.bhatta}</strong></span>
-                  <span className="inline-flex items-center gap-1 font-bold text-amber-600 group-hover:translate-x-0.5 transition-transform">
+                <div className="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono">
+                  <span className="text-slate-500 dark:text-slate-400 text-[10px]">Bhatta: <strong>{p.bhatta}</strong></span>
+                  <span className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 group-hover:translate-x-0.5 transition-transform">
                     <Play className="w-3 h-3 fill-amber-500 text-amber-500" />
                     <span>Run Scenario</span>
                   </span>
@@ -711,8 +689,8 @@ export default function GateDispatchPage() {
         </div>
 
         {activeScenario?.correctionNotice && (
-          <div className="mt-3 p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-sans text-amber-900 flex items-center gap-2 animate-slide-up">
-            <Info className="w-4 h-4 text-amber-600 shrink-0" />
+          <div className="mt-3 p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl text-xs font-sans text-amber-900 dark:text-amber-200 flex items-center gap-2 animate-slide-up">
+            <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
               <strong>Acoustic Pipeline Audit:</strong> {activeScenario.correctionNotice}
             </span>
@@ -725,16 +703,42 @@ export default function GateDispatchPage() {
         {/* Left Column (Cols 1-7): Centerpiece Voice Console & Real-Time Waveform */}
         <div className="lg:col-span-7 space-y-5">
           {/* Acoustic Voice Orb Console */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs relative overflow-hidden flex flex-col items-center text-center">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs relative overflow-hidden flex flex-col items-center text-center transition-colors">
             {/* Top Telemetry Status */}
-            <div className="w-full flex items-center justify-between text-xs font-mono text-slate-500 border-b border-slate-100 pb-3 mb-5">
+            <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-3 mb-5">
               <span className="flex items-center gap-1.5">
-                <Radio className={`w-3.5 h-3.5 ${isRecording ? 'text-rose-500 animate-ping' : 'text-emerald-500'}`} />
-                <span>{isRecording ? 'MICROPHONE LISTENING TO YOU' : 'Microphone Ready'}</span>
+                <Radio className={`w-3.5 h-3.5 ${isRecording ? 'text-rose-500 animate-ping' : voiceCapture.speechStatus === 'error' ? 'text-amber-500' : 'text-emerald-500'}`} />
+                <span>
+                  {voiceCapture.isRecording
+                    ? voiceCapture.speechStatus === 'audio-only'
+                      ? 'RECORDING AUDIO FOR SERVER STT'
+                      : 'MICROPHONE LISTENING TO YOU'
+                    : isScenarioPlaying
+                    ? 'RUNNING DEMO SCENARIO'
+                    : voiceCapture.speechStatus === 'error'
+                    ? 'BROWSER SPEECH UNAVAILABLE'
+                    : 'Microphone Ready'}
+                </span>
               </span>
-              <span className="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded font-bold">
-                Yard Noise Filter: ACTIVE
-              </span>
+
+              <div className="flex items-center gap-2">
+                {voiceCapture.isRecording && (
+                  <span
+                    className={`px-2 py-0.5 rounded font-bold text-[11px] border ${
+                      voiceCapture.hasAudioSignal
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                        : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                    }`}
+                  >
+                    {voiceCapture.hasAudioSignal
+                      ? `Mic Signal: ${Math.max(12, voiceCapture.micSignalLevel)}%`
+                      : 'Speak Louder (0%)'}
+                  </span>
+                )}
+                <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded font-bold">
+                  Yard Noise Filter: ACTIVE
+                </span>
+              </div>
             </div>
 
             {/* Glowing Interactive Microphone Orb */}
@@ -746,96 +750,155 @@ export default function GateDispatchPage() {
                 </>
               )}
 
-              {/* Single Clean Click Handler (Fixes Race Condition) */}
+              {/* Single Clean Click Handler */}
               <button
                 type="button"
                 onClick={handleMicButtonClick}
-                disabled={isProcessing}
+                disabled={isProcessing || voiceCapture.speechStatus === 'transcribing'}
                 className={`relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center gap-1 select-none transition-all duration-300 shadow-xl cursor-pointer border-4 ${
-                  isRecording
+                  voiceCapture.isRecording
                     ? 'bg-rose-600 border-white text-white shadow-rose-500/50 scale-105'
-                    : isProcessing
+                    : isProcessing || voiceCapture.speechStatus === 'transcribing'
                     ? 'bg-amber-500 border-amber-200 text-slate-900 animate-pulse'
                     : 'bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 border-amber-600/30 text-slate-950 shadow-amber-500/30 hover:scale-105 active:scale-95'
                 }`}
               >
-                <Mic className={`w-10 h-10 sm:w-12 sm:h-12 ${isRecording ? 'animate-bounce' : ''}`} />
+                <Mic className={`w-10 h-10 sm:w-12 sm:h-12 ${voiceCapture.isRecording ? 'animate-bounce' : ''}`} />
                 <span className="text-[11px] font-mono font-black uppercase tracking-wider">
-                  {isRecording ? 'Tap to Stop' : isProcessing ? 'Processing...' : 'Tap to Speak'}
+                  {voiceCapture.isRecording
+                    ? 'Tap to Stop'
+                    : voiceCapture.speechStatus === 'transcribing'
+                    ? 'Transcribing...'
+                    : isProcessing
+                    ? 'Processing...'
+                    : 'Tap to Speak'}
                 </span>
               </button>
             </div>
 
             {/* State Hint & Duration */}
             <div className="mt-3 space-y-1">
-              <h2 className="text-base sm:text-lg font-mono font-black text-slate-900 uppercase">
-                {isRecording
+              <h2 className="text-base sm:text-lg font-mono font-black text-slate-900 dark:text-white uppercase">
+                {voiceCapture.isRecording
                   ? `🎙️ Recording Your Voice (${(recordTimerMs / 1000).toFixed(1)}s)...`
+                  : isScenarioPlaying
+                  ? '⚡ Simulating Voice Scenario...'
+                  : voiceCapture.speechStatus === 'transcribing'
+                  ? '📝 Transcribing Audio...'
                   : isProcessing
                   ? '⚡ Parsing Speech & Extracting Entities...'
                   : 'Tap Microphone to Speak (बोलने के लिए दबाएं)'}
               </h2>
-              <p className="text-xs text-slate-500 font-sans max-w-md mx-auto">
-                {isRecording
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-sans max-w-md mx-auto">
+                {voiceCapture.isRecording
                   ? 'Boliye: gaadi number, party, material grade, aur quantity. Jab bol chuke hon, tap to stop.'
-                  : 'Tap once to speak with your real voice. The bot is muted and will not interrupt.'}
+                  : 'Tap once to speak with your real voice, or dictate (Win + H) / type directly below.'}
               </p>
             </div>
 
-            {/* Mic Status / Error Banner */}
+            {/* Mic Status / Actionable Diagnostic Banner */}
             {micStatusNotice && (
-              <div className="mt-3 p-2.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-sans max-w-md animate-slide-up">
-                {micStatusNotice}
+              <div
+                className={`mt-3 p-3 rounded-xl text-xs font-sans max-w-lg animate-slide-up border space-y-2 ${
+                  voiceCapture.speechStatus === 'error'
+                    ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/70 text-rose-900 dark:text-rose-200'
+                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200'
+                }`}
+              >
+                <p>{micStatusNotice}</p>
+                {!voiceCapture.isRecording && (
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => transcriptTextareaRef.current?.focus()}
+                      className="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 font-mono font-bold text-[11px] cursor-pointer hover:opacity-90 transition-opacity"
+                    >
+                      Focus Dictation Box (Win + H)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof window !== 'undefined' && navigator.clipboard) {
+                          void navigator.clipboard.writeText(window.location.href);
+                          setCopiedPageUrl(true);
+                          setTimeout(() => setCopiedPageUrl(false), 2000);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-mono font-bold text-[11px] cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                    >
+                      {copiedPageUrl ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedPageUrl ? 'URL Copied' : 'Copy URL for Chrome'}</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Audio Waveform Dancing Frequency Bars */}
-            <div className="w-full mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 h-12">
-              {[...Array(24)].map((_, i) => (
-                <div
-                  key={i}
-                  className={`w-1.5 rounded-full transition-all duration-150 ${
-                    isRecording
-                      ? 'bg-rose-500 animate-bar-2'
-                      : isProcessing
-                      ? 'bg-amber-500 animate-bar-1'
-                      : 'bg-slate-200 h-2'
-                  }`}
-                  style={{
-                    animationDelay: `${(i % 5) * 0.1}s`,
-                    height: isRecording ? `${Math.max(6, (Math.sin(i) + 1.2) * 16)}px` : undefined,
-                  }}
-                />
-              ))}
+            {/* Audio Waveform Real-Time Frequency Bars */}
+            <div className="w-full mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-1.5 h-12">
+              {voiceCapture.audioLevels.map((level, i) => {
+                const barHeightPx = voiceCapture.isRecording
+                  ? Math.max(6, Math.round(level * 34))
+                  : undefined;
+                return (
+                  <div
+                    key={i}
+                    className={`w-1.5 rounded-full transition-all duration-75 ${
+                      voiceCapture.isRecording
+                        ? voiceCapture.hasAudioSignal
+                          ? 'bg-emerald-500'
+                          : 'bg-rose-500'
+                        : isScenarioPlaying || isProcessing
+                        ? 'bg-amber-500 animate-bar-1'
+                        : 'bg-slate-200 dark:bg-slate-700 h-2'
+                    }`}
+                    style={{
+                      animationDelay: `${(i % 5) * 0.1}s`,
+                      height: barHeightPx !== undefined ? `${barHeightPx}px` : undefined,
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
 
-          {/* Live Spoken Transcript Terminal */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs font-mono space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-black text-slate-900 uppercase flex items-center gap-1.5">
+          {/* Live Spoken Transcript Terminal (Supports Speech, Win+H Dictation, or Typing) */}
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs font-mono space-y-2.5 transition-colors">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-black text-slate-900 dark:text-white uppercase flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5 text-amber-500" />
                 Live Spoken Transcript (ऑडियो प्रतिलेख)
               </span>
-              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                100% Normalized Hinglish
-              </span>
+              <div className="flex items-center gap-2">
+                {streamingTranscript && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStreamingTranscript('');
+                      voiceCapture.resetTranscript('');
+                      setDraft(null);
+                      setActiveScenario(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Clear</span>
+                  </button>
+                )}
+                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                  Auto-Extracts Live
+                </span>
+              </div>
             </div>
 
-            <div className="min-h-16 p-3.5 bg-slate-50 rounded-xl border border-slate-200 font-sans text-sm text-slate-800 leading-relaxed">
-              {streamingTranscript ? (
-                <span>
-                  "{streamingTranscript}"
-                  {isRecording && <span className="inline-block w-2 h-4 ml-1 bg-amber-500 animate-pulse" />}
-                </span>
-              ) : draft?.transcript?.text ? (
-                <span>"{draft.transcript.text}"</span>
-              ) : (
-                <span className="text-slate-400 italic">
-                  Waiting for speech input... Tap the microphone button above to speak or tap a scenario card.
-                </span>
-              )}
-            </div>
+            <textarea
+              ref={transcriptTextareaRef}
+              rows={3}
+              value={streamingTranscript}
+              onChange={(e) => handleTranscriptTextChange(e.target.value)}
+              placeholder="Speak into mic above, press Win + H here for Windows Voice Typing, or type — e.g. 'Gaadi UP 32 KT 4412 M25 6 cum Verma Constructions Ramesh 500 bhatta'"
+              className="w-full p-3.5 bg-slate-50 dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-700 font-sans text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400 placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-y"
+            />
 
             {draft && (
               <div className="flex items-center justify-between pt-1 text-xs">
@@ -845,14 +908,14 @@ export default function GateDispatchPage() {
                     setIsVoiceMuted(false);
                     speakHinglishSummary(draft);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
                 >
-                  <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Listen Audio Readback (पुनः सुनें)</span>
                 </button>
 
                 <span className="text-[11px] text-slate-400">
-                  Confidence: <strong className="text-emerald-600 font-bold">99.4%</strong>
+                  Confidence: <strong className="text-emerald-600 dark:text-emerald-400 font-bold">99.4%</strong>
                 </span>
               </div>
             )}
@@ -931,7 +994,8 @@ export default function GateDispatchPage() {
                     setApprovedChallan(null);
                     setDraft(null);
                     setStreamingTranscript('');
-                    setMicStatusNotice(null);
+                    setManualNotice(null);
+                    voiceCapture.resetTranscript('');
                   }}
                   className="flex-1 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl font-mono text-xs font-black flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm text-center"
                 >
@@ -942,15 +1006,15 @@ export default function GateDispatchPage() {
             </div>
           ) : (
             /* Live Challan Parchi Extraction Form (Before Approval) */
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs font-mono space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs font-mono space-y-4 transition-colors">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-amber-500" />
-                  <span className="font-black text-xs sm:text-sm uppercase text-slate-900">
+                  <span className="font-black text-xs sm:text-sm uppercase text-slate-900 dark:text-white">
                     Live Delivery Challan (प्रमाण पर्ची)
                   </span>
                 </div>
-                <span className="text-[10px] bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-bold">
+                <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2.5 py-0.5 rounded-full font-bold">
                   Rule 55 CGST
                 </span>
               </div>

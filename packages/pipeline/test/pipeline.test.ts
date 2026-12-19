@@ -91,4 +91,16 @@ describe('End-to-End Pipeline Scenarios', () => {
     expect(draft.needsOverride).toBe(true);
     expect(draft.warnings.some((w) => w.code === 'CAPACITY_EXCEEDED')).toBe(true);
   });
+
+  it('parses pure Devanagari Web Speech hi-IN transcript cleanly', async () => {
+    const transcript = 'गाड़ी यूपी ३२ केटी ४४१२ वर्मा कंस्ट्रक्शन एम 25 छह क्यूबिक मीटर रमेश 500 भत्ता';
+    const draft = await processDispatchVoice(lucknowContext, { directTranscript: transcript });
+
+    expect(draft.resolved.vehicle?.plate).toBe('UP32 KT 4412');
+    expect(draft.resolved.party?.name).toBe('Verma Constructions');
+    expect(draft.resolved.material?.code).toBe('M25');
+    expect(draft.resolved.quantity).toBe(6);
+    expect(draft.resolved.driver?.name).toBe('Ramesh Kumar');
+    expect(draft.resolved.driverAdvancePaise).toBe(50000);
+  });
 });

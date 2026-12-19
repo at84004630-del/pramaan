@@ -84,6 +84,43 @@ export const HINDI_BASE_NUMBERS: Record<string, number> = {
   lakh: 100000,
 };
 
+const DEVANAGARI_NUMBER_WORDS: Record<string, string> = {
+  'शून्य': 'shunya',
+  'साढ़े': 'saade',
+  'साढे': 'saade',
+  'सवा': 'sawa',
+  'पौने': 'paune',
+  'ढाई': 'dhai',
+  'डेढ़': 'dedh',
+  'डेढ': 'dedh',
+  'आधा': 'aadha',
+  'एक': 'ek',
+  'दो': 'do',
+  'तीन': 'teen',
+  'चार': 'chaar',
+  'पाँच': 'paanch',
+  'पांच': 'paanch',
+  'छह': 'cheh',
+  'छः': 'cheh',
+  'छे': 'cheh',
+  'सात': 'saat',
+  'आठ': 'aath',
+  'नौ': 'nau',
+  'दस': 'das',
+  'ग्यारह': 'gyarah',
+  'बारह': 'barah',
+  'पंद्रह': 'pandrah',
+  'बीस': 'bees',
+  'पच्चीस': 'pachchees',
+  'तीस': 'tees',
+  'बत्तीस': 'battis',
+  'चवालीस': 'chavalis',
+  'पचास': 'pachaas',
+  'सौ': 'sau',
+  'हज़ार': 'hazaar',
+  'हजार': 'hazaar',
+};
+
 /**
  * Replaces Devanagari numerals (०-९) with standard ASCII digits (0-9)
  */
@@ -96,18 +133,32 @@ export function normalizeDevanagariDigits(text: string): string {
 }
 
 /**
+ * Translates Devanagari spoken number words into canonical Romanized tokens
+ * before applying unified fraction and multiplier normalization.
+ */
+function transliterateDevanagariNumberWords(text: string): string {
+  let result = text;
+  for (const [devWord, romanWord] of Object.entries(DEVANAGARI_NUMBER_WORDS)) {
+    const escaped = devWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(^|[\\s,.;:!?()]+)${escaped}(?=$|[\\s,.;:!?()]+)`, 'g');
+    result = result.replace(regex, `$1${romanWord}`);
+  }
+  return result;
+}
+
+/**
  * Normalizes colloquial Hindi compound quantities and fractions:
- * - "saade paanch" -> 5.5
- * - "dhai" -> 2.5
- * - "dedh" -> 1.5
+ * - "saade paanch" / "साढ़े पांच" -> 5.5
+ * - "dhai" / "ढाई" -> 2.5
+ * - "dedh" / "डेढ़" -> 1.5
  * - "sawa teen" -> 3.25
  * - "paune char" -> 3.75
- * - "char sau" -> 400
+ * - "char sau" / "चार सौ" -> 400
  * - "paanch sau" -> 500
  * - "hazaar" -> 1000
  */
 export function normalizeIndianNumerals(text: string): string {
-  let normalized = normalizeDevanagariDigits(text);
+  let normalized = transliterateDevanagariNumberWords(normalizeDevanagariDigits(text));
 
   // Standalone fractional keywords
   normalized = normalized.replace(/\b(dhai|dhaai|dhayi)\b/gi, '2.5');

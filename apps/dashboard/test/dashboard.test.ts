@@ -1,6 +1,7 @@
 // apps/dashboard/test/dashboard.test.ts
 import { describe, it, expect } from 'vitest';
 import { GET as getTallyCsv } from '../src/app/api/export/tally/route.js';
+import { GET as getSttStatus, POST as postStt } from '../src/app/api/stt/route.js';
 
 describe('Milestone 5 Gate: Dashboard & Tally CSV Export Verification', () => {
   it('generates a valid, parseable Tally/GST Delivery Challan CSV with mandatory legal disclosures', async () => {
@@ -30,6 +31,21 @@ describe('Milestone 5 Gate: Dashboard & Tally CSV Export Verification', () => {
       expect(row).toContain('Delivery challan. Not a tax invoice.');
       expect(row).not.toContain('Tax Invoice');
       expect(row).not.toContain('GST Invoice');
+    }
+  });
+
+  it('reports /api/stt availability and returns a safe unconfigured fallback when STT keys are unset', async () => {
+    const statusRes = await getSttStatus();
+    expect(statusRes.status).toBe(200);
+    const statusJson = await statusRes.json();
+    expect(typeof statusJson.available).toBe('boolean');
+
+    if (!statusJson.available) {
+      const postRes = await postStt(new Request('http://localhost/api/stt', { method: 'POST' }));
+      expect(postRes.status).toBe(200);
+      const postJson = await postRes.json();
+      expect(postJson.available).toBe(false);
+      expect(postJson.reason).toBe('NO_STT_KEY');
     }
   });
 });
